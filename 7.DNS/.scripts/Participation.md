@@ -16,9 +16,8 @@
 | Signe             | Signification                                |
 |-------------------|----------------------------------------------|
 | ❌                 | Aucun résultat ou README absent             |
-| 🥉                 | Resolve-DnsName DC:id:.local fonctionne  |
-| 🥈                 | 
-ltest /dsgetdc:DC:id:.local fonctionne  |
+| 🥉                 | Resolve-DnsName DC :id: .local fonctionne  |
+| 🥈                 | nltest /dsgetdc:DC :id: .local fonctionne  |
 | 🥇                 | Get-DhcpServerv4Lease retourne CLIENT01  |
 | 🏆                 | README.md impeccable                      |
 

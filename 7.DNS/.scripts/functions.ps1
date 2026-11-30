@@ -20,10 +20,10 @@ function Write-LabParticipationHeader {
     Write-Output "| Signe             | Signification                                |"
     Write-Output "|-------------------|----------------------------------------------|"
     Write-Output "| ❌                 | Aucun résultat ou README absent             |"
-    Write-Output "| 🥉                 | `Resolve-DnsName DC:id:.local` fonctionne  |"
-    Write-Output "| 🥈                 | `nltest /dsgetdc:DC:id:.local` fonctionne  |"
-    Write-Output "| 🥇                 | `Get-DhcpServerv4Lease` retourne CLIENT01  |"
-    Write-Output "| 🏆                 | `README.md` impeccable                      |"
+    Write-Output "| 🥉                 | Resolve-DnsName DC :id: .local fonctionne  |"
+    Write-Output "| 🥈                 | nltest /dsgetdc:DC :id: .local fonctionne  |"
+    Write-Output "| 🥇                 | Get-DhcpServerv4Lease retourne CLIENT01  |"
+    Write-Output "| 🏆                 | README.md impeccable                      |"
 }
 
 function Write-LabHeader {
