@@ -341,11 +341,14 @@ secedit /import /cfg C:\secpol.cfg /db C:\secpol.sdb /overwrite
 
    * Le lecteur réseau `Z:` est mappé automatiquement
    * L’utilisateur peut se connecter en **RDP**
+     
 3. Essaye un utilisateur hors du groupe → il ne doit **pas** avoir accès.
 
 <image src=images/SMB_connect.png width=50% height=50% > </image>
 
 💡 Le mot de passe de `Etudiant1` est `Pass123!`
+
+4. Les erreurs les plus fréquentes
 
 <image src=images/Objects_Error.png width=50% height=50% > </image>
 
