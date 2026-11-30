@@ -27,7 +27,7 @@ Le laboratoire a été réalisé dans un environnement Windows Server 2022.
 
 La capture suivante montre le Server Manager de l’environnement utilisé initialement.
 
-![Server Manager - Windows Server 2022](images/01_server_manager.jpg)
+<img width="1600" height="900" alt="WhatsApp Image 2026-11-30 at 9 47 58 AM" src="https://github.com/user-attachments/assets/e2e0e0ab-acbe-45ea-88a8-4bcd70d4d030" />
 
 Afin d’ajouter les preuves PowerShell manquantes au travail remis, les mêmes vérifications ont ensuite été reproduites sur un Windows Server 2022 en environnement `WORKGROUP`.
 
