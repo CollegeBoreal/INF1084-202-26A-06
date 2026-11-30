@@ -1,4 +1,4 @@
-﻿# Precision au 30-11-2026 17:15
+﻿# Precision au 30-11-2026 17:36
 
 | Table des matieres            | Description                                             |
 |-------------------------------|---------------------------------------------------------|
@@ -51,4 +51,4 @@
 | 28 | [300160504](../300160504/README.md) [<image src='https://avatars0.githubusercontent.com/u/261492337?s=460&v=4' width=20 height=20></image>](https://github.com/Mmounir07) | \\\\10.7.237.230\\SharedResources | :white_check_mark: | DC300160504 | :white_check_mark: |
 | 29 | [300160733](../300160733/README.md) [<image src='https://avatars0.githubusercontent.com/u/261489188?s=460&v=4' width=20 height=20></image>](https://github.com/belhadiyanis200-a11y) | \\\\10.7.237.231\\SharedResources | :no_entry: | DC300160733 | :x: |
 | 30 | [300160862](../300160862/README.md) [<image src='https://avatars0.githubusercontent.com/u/261494322?s=460&v=4' width=20 height=20></image>](https://github.com/cherifyamna) | \\\\10.7.237.232\\SharedResources | :white_check_mark: | DC300160862 | :x: |
-| :abacus: | $\displaystyle\sum_{i=1}^{0} s_i$ = 11 :chart_with_upwards_trend: = 0% | | | | | | | | |
+| :abacus: | $\displaystyle\sum_{i=1}^{31} s_i$ = 11 :chart_with_upwards_trend: = 35.48% | | | | | | | | |

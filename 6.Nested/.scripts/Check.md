@@ -1,4 +1,11 @@
-﻿# Validation INF1084
+﻿# Precision au 30-11-2026 17:36
+
+| Table des matieres            | Description                                             |
+|-------------------------------|---------------------------------------------------------|
+| :a: [Presence](#a-presence)   | L'etudiant.e a fait son travail    :white_check_mark:   |
+| :b: [Precision](#b-precision) | L'etudiant.e a reussi son travail  :tada:               |
+
+## Legende
 
 ## VÃ©rification de l'infrastructure Hyperâ€‘V
 
