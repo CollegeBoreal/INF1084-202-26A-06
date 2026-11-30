@@ -30,6 +30,7 @@ jobs:
             "4.Services"
             "5.Objects"
             "6.Nested"
+            "7.DNS"
           )
 
           foreach ($chapter in $chapters) {
@@ -56,6 +57,7 @@ jobs:
             "4.Services"
             "5.Objects"
             "6.Nested"
+            "7.DNS"
           )
 
           foreach ($chapter in $chapters) {
