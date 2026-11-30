@@ -1,63 +1,158 @@
 # Laboratoire 2 - Gestion des services et utilisateurs
 
-*Nom : Touadjni Islem*\
-*ID : 300159195*
+**Nom :** Touadjni Islem  
+**ID :** 300159195  
+**Cours :** INF1084 - Administration Windows  
+**Environnement :** Windows Server 2022, PowerShell
+
+---
 
 ## Objectif
 
-Créer un compte utilisateur local avec des privilèges d’administration sur Windows Server 2022 en utilisant des commandes PowerShell.
+L’objectif de ce laboratoire est de créer un compte utilisateur local sur Windows Server 2022 à l’aide de PowerShell, puis de lui attribuer des privilèges d’administration.
 
-## Configuration du serveur
+Les vérifications réalisées permettent de confirmer :
 
-Le serveur Windows Server 2022 fonctionne actuellement dans un environnement WORKGROUP.
+- que le serveur fonctionne sous Windows Server 2022 ;
+- que le serveur est dans un environnement `WORKGROUP` ;
+- que le compte local `300159195` a bien été créé ;
+- que le compte est activé ;
+- que le compte a été ajouté au groupe local des administrateurs.
 
-La vérification effectuée avec PowerShell affiche :
+---
 
-text
-Domaine : WORKGROUP
+## 1. Environnement du serveur
+
+Le laboratoire a été réalisé dans un environnement Windows Server 2022.
+
+La capture suivante montre le Server Manager de l’environnement utilisé initialement.
+
+![Server Manager - Windows Server 2022](images/01_server_manager.jpg)
+
+Afin d’ajouter les preuves PowerShell manquantes au travail remis, les mêmes vérifications ont ensuite été reproduites sur un Windows Server 2022 en environnement `WORKGROUP`.
+
+Pour vérifier la version du système et la configuration du serveur avec PowerShell, les commandes suivantes ont été utilisées :
+
+```powershell
+Get-CimInstance Win32_OperatingSystem | Select-Object Caption
+
+Get-CimInstance Win32_ComputerSystem |
+Select-Object Name,Domain,DomainRole
+```
+
+La vérification confirme notamment :
+
+```text
+Microsoft Windows Server 2022 Standard Evaluation
+
+Domain     : WORKGROUP
 DomainRole : 2
+```
 
+Le serveur n’étant pas configuré comme contrôleur de domaine Active Directory, le compte demandé dans ce laboratoire est un **utilisateur local**.
 
-Le serveur n'étant pas configuré comme contrôleur de domaine Active Directory, un utilisateur local a été créé.
+---
 
-## Commandes PowerShell utilisées
+## 2. Création de l'utilisateur local
 
-powershell
+Les variables suivantes ont été utilisées pour définir l’identifiant et le nom complet de l’utilisateur :
+
+```powershell
 $ID = "300159195"
 $Nom = "Touadjni Islem"
+```
 
+Le mot de passe a été saisi de façon sécurisée avec :
+
+```powershell
 $password = Read-Host "Entrez le mot de passe pour $ID" -AsSecureString
+```
 
-New-LocalUser `
-    -Name $ID `
-    -FullName $Nom `
-    -Password $password
+Le compte local a ensuite été créé avec la commande :
 
+```powershell
+New-LocalUser -Name $ID -FullName $Nom -Password $password
+```
+
+---
+
+## 3. Vérification de la création du compte
+
+Après la création, la commande suivante a été utilisée pour vérifier le compte :
+
+```powershell
+Get-LocalUser -Name $ID |
+Select-Object Name,FullName,Enabled
+```
+
+Le résultat confirme que :
+
+- le compte `300159195` existe ;
+- le nom complet est `Touadjni Islem` ;
+- le compte est activé avec `Enabled = True`.
+
+![Création et vérification de l'utilisateur local](images/02_creation_utilisateur.jpg)
+
+Cette capture constitue la preuve de la création et de l’activation du compte local.
+
+---
+
+## 4. Attribution des droits d'administration
+
+Pour récupérer le groupe local des administrateurs sans dépendre de la langue du système, son SID a été utilisé :
+
+```powershell
 $adminGroup = Get-LocalGroup -SID "S-1-5-32-544"
+```
 
-Add-LocalGroupMember `
-    -Group $adminGroup.Name `
-    -Member $ID
+Le compte `300159195` a ensuite été ajouté à ce groupe :
 
+```powershell
+Add-LocalGroupMember -Group $adminGroup.Name -Member "300159195"
+```
 
-## Vérification
+---
 
-Pour vérifier que l'utilisateur a bien été créé :
+## 5. Vérification de l'appartenance au groupe Administrateurs
 
-powershell
-Get-LocalUser -Name "300159195"
+La commande suivante permet de vérifier que le compte fait bien partie du groupe local des administrateurs :
 
-
-Pour vérifier que l'utilisateur appartient au groupe Administrateurs :
-
-powershell
-$adminGroup = Get-LocalGroup -SID "S-1-5-32-544"
-
+```powershell
 Get-LocalGroupMember -Group $adminGroup.Name |
-    Where-Object {$_.Name -match "300159195"}
+Where-Object {$_.Name -match "300159195"}
+```
 
-<img width="2048" height="1152" alt="image" src="https://github.com/user-attachments/assets/34f98d97-6494-4a56-a096-da657577d6d6" />
+Le résultat affiche notamment :
 
-Conclusion
-Ce laboratoire a permis de créer un utilisateur local sur Windows Server 2022 avec PowerShell et de lui attribuer les droits d’administration. Les commandes utilisées ont également permis de vérifier que le compte a bien été créé et ajouté au groupe Administrateurs
+```text
+User    TEMPLATE_VM\\300159195    Local
+```
 
+Cela confirme que l’utilisateur local `300159195` a bien été ajouté au groupe des administrateurs.
+
+![Vérification du groupe Administrateurs](images/03_groupe_administrateurs.jpg)
+
+---
+
+## Résultats
+
+| Vérification | Résultat |
+|---|---|
+| Windows Server 2022 | Réussi |
+| Environnement WORKGROUP | Réussi |
+| Création du compte `300159195` | Réussi |
+| Nom complet `Touadjni Islem` | Réussi |
+| Compte activé | Réussi |
+| Ajout au groupe Administrateurs | Réussi |
+
+---
+
+## Conclusion
+
+Ce laboratoire m’a permis de créer et de gérer un utilisateur local sur Windows Server 2022 avec PowerShell.
+
+Le compte `300159195` a été créé avec le nom complet `Touadjni Islem`, puis sa présence et son état actif ont été vérifiés avec `Get-LocalUser`.
+
+Enfin, le compte a été ajouté au groupe local des administrateurs et cette appartenance a été confirmée avec `Get-LocalGroupMember`.
+
+Les captures ajoutées montrent directement les commandes exécutées ainsi que leurs résultats et permettent de vérifier les différentes étapes du travail.
