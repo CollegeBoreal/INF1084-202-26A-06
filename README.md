@@ -13,7 +13,8 @@ INF 1084-202 Administration Windows
 | :three: | 29-sep | [3.Domaines](3.Domaines)                 | [🎉](3.Domaines/.scripts/Participation.md)          | [:checkered_flag:](3.Domaines/.scripts/Check.md) |  2️⃣0️⃣
 | :three: | 06-oct | [4.Services](4.Services)                 | [🎉](4.Services/.scripts/Participation.md)          | [:checkered_flag:](4.Services/.scripts/Check.md) |  2️⃣0️⃣
 | :four:  | 13-oct | [5.Objects](5.Objects)                   | [🎉](5.Objects/.scripts/Participation.md)           | [:checkered_flag:](5.Objects/.scripts/Check.md) |  2️⃣0️⃣
-| :five: | 03-nov | [6.Nested](6.Nested)                     | [🎉](6.Nested/.scripts/Participation.md)            | [:checkered_flag:](6.Nested/.scripts/Check.md) |  3️⃣0️⃣
+| :five:  | 03-nov | [6.Nested](6.Nested)                     | [🎉](6.Nested/.scripts/Participation.md)            | [:checkered_flag:](6.Nested/.scripts/Check.md) |  2️⃣5️⃣
+| :six:   | 08-Dec | [7.DNS](7.DNS)                           | [🎉](7.DNS/.scripts/Participation.md)               |   |  0️⃣5️⃣
 
 ---
 
