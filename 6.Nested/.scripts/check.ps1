@@ -1,9 +1,13 @@
 # --------------------------------------
-# Validation INF1084
-# Infrastructure AD DS / DNS / Hyper-V
+# INF1084 - Validation Hyper‑V
+# Vérifie :
+#   ✅ DC<ID>
+#   ✅ CLIENT01
+#   ✅ LABNAT
+#   ✅ Préfixe NAT
 # --------------------------------------
 
-[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+:OutputEncoding = [System.Text.Encoding]::UTF8
 $PSDefaultParameterValues['Set-Content:Encoding'] = 'utf8'
 
 # --------------------------------------
@@ -18,6 +22,22 @@ if (-not $SERVERS) {
 }
 
 # --------------------------------------
+# Authentification
+# --------------------------------------
+
+$User = "Administrator"
+
+$Password = ConvertTo-SecureString `
+    "Infra@2024" `
+    -AsPlainText `
+    -Force
+
+$Credential = New-Object PSCredential (
+    $User,
+    $Password
+)
+
+# --------------------------------------
 # README
 # --------------------------------------
 
@@ -25,23 +45,19 @@ $timestamp = Get-Date -Format "dd-MM-yyyy HH:mm"
 
 $md = @()
 
-$md += "# Vérification INF1084"
+$md += "# Validation INF1084"
 $md += ""
-$md += "Validation automatique de l'infrastructure Active Directory et Hyper-V."
-$md += ""
-$md += "## Légende"
+$md += "## Vérification de l'infrastructure Hyper‑V"
 $md += ""
 $md += "| Symbole | Signification |"
 $md += "|----------|-------------|"
-$md += "| :heavy_check_mark: | Élément conforme |"
-$md += "| :x: | Élément non conforme |"
+$md += "| :white_check_mark: | Conforme |"
+$md += "| :x: | Non conforme |"
 $md += "| :no_entry: | Connexion impossible |"
-$md += "| :tada: | Tous les critères sont validés |"
+$md += "| :tada: | Tous les critères validés |"
 $md += ""
-$md += "## Résultats"
-$md += ""
-$md += "| # | Étudiant | Serveur | WinRM | AD DS | DNS | NAT | Hyper-V | Domaine | Résultat |"
-$md += "|---|----------|---------|-------|-------|-----|-----|---------|---------|----------|"
+$md += "| # | Étudiant | Serveur | DC | CLIENT01 | LABNAT | Préfixe NAT | Résultat |"
+$md += "|---|----------|---------|----|----------|--------|-------------|----------|"
 
 # --------------------------------------
 # Validation
@@ -50,154 +66,137 @@ $md += "|---|----------|---------|-------|-------|-----|-----|---------|--------
 $SuccessCount = 0
 $Counter = 1
 
-foreach ($ServerIP in $SERVERS) {
+for ($i = 0; $i -lt $STUDENTS.Count; $i++) {
 
-    $parts = $STUDENTS[$Counter - 1] -split '\|'
+    $parts = $STUDENTS[$i] -split '\|'
 
     $StudentID = $parts[0]
+    $ServerIP  = $SERVERS[$i]
 
     Write-Host ""
-    Write-Host "Validation de $StudentID sur $ServerIP..." -ForegroundColor Cyan
+    Write-Host "Validation $StudentID sur $ServerIP..." -ForegroundColor Cyan
 
     try {
 
         $Result = Invoke-Command `
             -ComputerName $ServerIP `
-            -Credential (
-                New-Object PSCredential (
-                    "Administrator",
-                    (ConvertTo-SecureString "Infra@2024" -AsPlainText -Force)
-                )
-            ) `
+            -Credential $Credential `
             -ErrorAction Stop `
             -ScriptBlock {
 
-                $Checks = [ordered]@{}
+                param($StudentID)
 
-                # --------------------------------------
-                # AD DS
-                # --------------------------------------
+                $DCName = "DC$StudentID"
 
-                $NTDS = Get-Service NTDS -ErrorAction SilentlyContinue
-
-                $Checks.ADDS =
-                    ($NTDS -and $NTDS.Status -eq 'Running')
-
-                # --------------------------------------
-                # DNS
-                # --------------------------------------
-
-                $DNS = Get-Service DNS -ErrorAction SilentlyContinue
-
-                $Checks.DNS =
-                    ($DNS -and $DNS.Status -eq 'Running')
-
-                # --------------------------------------
-                # Hyper-V
-                # --------------------------------------
-
-                $HyperV = Get-WindowsFeature Hyper-V `
+                $DC = Get-VM `
+                    -Name $DCName `
                     -ErrorAction SilentlyContinue
 
-                $Checks.HyperV =
-                    ($HyperV.InstallState -eq 'Installed')
-
-                # --------------------------------------
-                # NAT
-                # --------------------------------------
-
-                $Nat = Get-NetNat `
+                $CLIENT = Get-VM `
+                    -Name "CLIENT01" `
                     -ErrorAction SilentlyContinue
 
-                $Checks.NAT =
-                    ($Nat.Count -gt 0)
+                $NAT = Get-NetNat `
+                    -Name "LABNAT" `
+                    -ErrorAction SilentlyContinue
 
-                # --------------------------------------
-                # Domaine
-                # --------------------------------------
+                [PSCustomObject]@{
 
-                try {
+                    DC =
+                        ($DC -and $DC.State -eq "Running")
 
-                    $Domain = Get-ADDomain `
-                        -ErrorAction Stop
+                    CLIENT =
+                        ($CLIENT -and $CLIENT.State -eq "Running")
 
-                    $Checks.Domain = $true
+                    NAT =
+                        ($null -ne $NAT)
+
+                    NATPrefix =
+                        if ($NAT) {
+                            $NAT.InternalIPInterfaceAddressPrefix
+                        }
+                        else {
+                            ""
+                        }
+
+                    NATName =
+                        if ($NAT) {
+                            $NAT.Name
+                        }
+                        else {
+                            ""
+                        }
                 }
-                catch {
 
-                    $Checks.Domain = $false
-                }
+            } -ArgumentList $StudentID
 
-                return $Checks
-            }
+        # --------------------------------------
+        # Icônes
+        # --------------------------------------
 
-        $WinRM = ":heavy_check_mark:"
-
-        $ADDS =
-            if ($Result.ADDS) {
-                ":heavy_check_mark:"
+        $DCIcon =
+            if ($Result.DC) {
+                ":white_check_mark:"
             }
             else {
                 ":x:"
             }
 
-        $DNS =
-            if ($Result.DNS) {
-                ":heavy_check_mark:"
+        $ClientIcon =
+            if ($Result.CLIENT) {
+                ":white_check_mark:"
             }
             else {
                 ":x:"
             }
 
-        $NAT =
+        $NatIcon =
             if ($Result.NAT) {
-                ":heavy_check_mark:"
+                ":white_check_mark:"
             }
             else {
                 ":x:"
             }
 
-        $HyperV =
-            if ($Result.HyperV) {
-                ":heavy_check_mark:"
+        $NatPrefix =
+            if ($Result.NATPrefix) {
+                $Result.NATPrefix
             }
             else {
-                ":x:"
+                "N/A"
             }
 
-        $Domain =
-            if ($Result.Domain) {
-                ":heavy_check_mark:"
-            }
-            else {
-                ":x:"
-            }
+        # --------------------------------------
+        # Résultat final
+        # --------------------------------------
 
-        $PassCount = @(
-            $Result.ADDS,
-            $Result.DNS,
-            $Result.NAT,
-            $Result.HyperV,
-            $Result.Domain
-        ) | Where-Object { $_ }
+        if (
+            $Result.DC -and
+            $Result.CLIENT -and
+            $Result.NAT
+        ) {
 
-        if ($PassCount.Count -eq 5) {
-
-            $Status = ":tada:"
+            $ResultIcon = ":tada:"
             $SuccessCount++
         }
         else {
 
-            $Status = ":x:"
+            $ResultIcon = ":warning:"
         }
 
-        $md += "| $Counter | [$StudentID](../$StudentID/README.md) | $ServerIP | $WinRM | $ADDS | $DNS | $NAT | $HyperV | $Domain | $Status |"
+        Write-Host "DC        : $DCIcon"
+        Write-Host "CLIENT01  : $ClientIcon"
+        Write-Host "LABNAT    : $NatIcon"
+        Write-Host "Préfixe   : $NatPrefix"
+
+        $md += "| $Counter | $StudentID | $ServerIP | $DCIcon | $ClientIcon | $NatIcon | $NatPrefix | $ResultIcon |"
     }
     catch {
 
-        Write-Host "Impossible de rejoindre $ServerIP" -ForegroundColor Red
+        Write-Host "Connexion impossible à $ServerIP : $($_.Exception.Message)" `
+            -ForegroundColor Red
 
-        $md += "| $Counter | [$StudentID](../$StudentID/README.md) | $ServerIP | :no_entry: | :no_entry: | :no_entry: | :no_entry: | :no_entry: | :no_entry: | :no_entry: |"
+        $md += "| $Counter | $StudentID | $ServerIP | :no_entry: | :no_entry: | :no_entry: | N/A | :no_entry: |"
     }
 
     $Counter++
@@ -209,19 +208,19 @@ foreach ($ServerIP in $SERVERS) {
 
 $TotalStudents = $Counter - 1
 
-$Percentage =
-    if ($TotalStudents -gt 0) {
-        [math]::Round(
-            ($SuccessCount * 100.0) / $TotalStudents,
-            2
-        )
-    }
-    else {
-        0
-    }
+if ($TotalStudents -gt 0) {
 
-$md += ""
-$md += "| :abacus: | $SuccessCount / $TotalStudents ($Percentage%) | | | | | | | |"
+    $Percentage = :Round(
+        ($SuccessCount * 100.0) / $TotalStudents,
+        2
+    )
+}
+else {
+
+    $Percentage = 0
+}
+
+$md += "| :abacus: | `$\displaystyle\sum_{i=1}^{$TotalStudents} s_i$ = $SuccessCount :chart_with_upwards_trend: = $Percentage% | | | | | | | | |"
 
 # --------------------------------------
 # Export
@@ -235,4 +234,5 @@ $md | Set-Content `
 
 Write-Host ""
 Write-Host "Check.md généré avec succès !" -ForegroundColor Green
-Write-Host "$SuccessCount / $TotalStudents étudiants sont conformes." -ForegroundColor Green
+Write-Host "$SuccessCount / $TotalStudents étudiants conformes." -ForegroundColor Green
+Write-Host "Rapport : $OutputFile" -ForegroundColor Yellow
