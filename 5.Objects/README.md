@@ -345,6 +345,8 @@ secedit /import /cfg C:\secpol.cfg /db C:\secpol.sdb /overwrite
 
 <image src=images/SMB_connect.png width=50% height=50% > </image>
 
+💡 Le mot de passe de `Etudiant1` est `Pass123!`
+
 ---
 
 💡 **Avantages pédagogiques** :
