@@ -39,7 +39,7 @@ $md += "# Precision au $timestamp"
 $md += ""
 $md += "| Table des matieres            | Description                                             |"
 $md += "|-------------------------------|---------------------------------------------------------|"
-$md += "| :a: [Presence](#a-presence)   | L'etudiant.e a fait son travail    :heavy_check_mark:   |"
+$md += "| :a: [Presence](#a-presence)   | L'etudiant.e a fait son travail    :white_check_mark:   |"
 $md += "| :b: [Precision](#b-precision) | L'etudiant.e a reussi son travail  :tada:               |"
 $md += ""
 $md += ":bulb: Le mot de passe de ***Etudiant1*** est ***$plainPassword***"
@@ -48,7 +48,7 @@ $md += "## Legende"
 $md += ""
 $md += "| Signe              | Signification                    |"
 $md += "|--------------------|----------------------------------|"
-$md += "| :heavy_check_mark: | Acces OK                          |"
+$md += "| :white_check_mark: | Acces OK                          |"
 $md += "| :x:                | Service desactive / ressource off |"
 $md += "| :no_entry:         | Acces refuse / host down          |"
 $md += "| :warning:          | Mot de passe a changer            |"
@@ -82,7 +82,7 @@ for ($i = 0; $i -lt $STUDENTS.Count; $i++) {
     $rdpIcon = ":x:"   # valeur par défaut
     try {
         if (Test-RDPSession -ComputerName $ServerIP -Username "$($NETBIOS[$i])\Etudiant1" -Password $plainPassword) {
-            $rdpIcon = ":heavy_check_mark:"
+            $rdpIcon = ":white_check_mark:"
         } else {
             $rdpIcon = ":x:"
         }
@@ -101,7 +101,7 @@ for ($i = 0; $i -lt $STUDENTS.Count; $i++) {
     $statusIcon = ":x:"
     try {
         New-PSDrive -Name $driveName -PSProvider FileSystem -Root $sharePath -Credential $CredsSMB -ErrorAction Stop | Out-Null
-        if (Test-Path "$($driveName):\") { $statusIcon = ":heavy_check_mark:" }
+        if (Test-Path "$($driveName):\") { $statusIcon = ":white_check_mark:" }
         Remove-PSDrive -Name $driveName -ErrorAction SilentlyContinue
     }
     catch {
