@@ -210,7 +210,7 @@ $TotalStudents = $Counter - 1
 
 if ($TotalStudents -gt 0) {
 
-    $Percentage = :Round(
+    $Percentage = [math]::Round(
         ($SuccessCount * 100.0) / $TotalStudents,
         2
     )
