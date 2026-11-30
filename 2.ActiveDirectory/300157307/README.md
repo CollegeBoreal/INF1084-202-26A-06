@@ -1,98 +1,106 @@
-1. Objectif du laboratoire
+# 💻 Création d'un utilisateur administrateur local — PowerShell
 
-L’objectif de ce laboratoire est de travailler avec Active Directory sur Windows Server 2022. La tâche consiste à créer un utilisateur à l’aide de PowerShell, puis à lui attribuer des droits d’administration dans le domaine. Des commandes de vérification sont ensuite utilisées pour confirmer que le compte a bien été créé et qu’il possède les groupes nécessaires.
+## 🎯 Objectif
 
-2. Vérification de l’environnement
+L'objectif de ce laboratoire est de créer un utilisateur local à l'aide de PowerShell, puis de lui attribuer les droits d'administration en l'ajoutant au groupe local **Administrateurs**.
 
-Avant de commencer, PowerShell est ouvert avec les droits d’administrateur. On vérifie d’abord le nom du serveur, l’utilisateur connecté et le domaine Active Directory.
+Les commandes PowerShell permettent de créer un compte utilisateur, de gérer les groupes locaux et de vérifier les droits attribués à l'utilisateur.
 
+## Résumé
+
+Ce laboratoire consiste à créer un nouvel utilisateur nommé `300157307` sur une machine Windows à l'aide de PowerShell.
+
+La première étape consiste à créer un mot de passe sécurisé à l'aide de la commande `Read-Host` et de l'option `-AsSecureString`.
+
+Ensuite, la commande `New-LocalUser` permet de créer le compte utilisateur local avec le mot de passe défini précédemment.
+
+L'utilisateur est ensuite ajouté au groupe local **Administrateurs** à l'aide de la commande `Add-LocalGroupMember`.
+
+Enfin, des commandes de vérification permettent de confirmer la création du compte, son activation et son appartenance au groupe des administrateurs locaux.
+
+**Environnement utilisé :** Windows 10 Professionnel.
+
+> **Remarque sur l'environnement :** Le laboratoire devait être réalisé sur Windows Server 2022. Cependant, le serveur Windows Server 2022 de mon environnement ne fonctionnait pas. J'ai donc réalisé les manipulations sur mon ordinateur Windows 10 Professionnel, en utilisant PowerShell et les commandes de gestion des utilisateurs locaux, afin de compléter les étapes de création du compte et d'attribution des droits d'administration locaux.
+
+## 1. Créer le mot de passe
+
+La commande `Read-Host` avec l'option `-AsSecureString` permet de saisir un mot de passe de manière sécurisée. Le mot de passe saisi n'est pas affiché dans la console.
+
+```powershell
+$Password = Read-Host "Entrez le mot de passe" -AsSecureString
+```
+
+## 2. Créer l'utilisateur
+
+La commande `New-LocalUser` permet de créer un compte utilisateur local.
+
+```powershell
+New-LocalUser -Name "300157307" -Password $Password -FullName "Etudiant 300157307" -Description "Compte utilisateur local"
+```
+
+Le compte `300157307` a été créé avec succès et activé.
+
+## 3. Ajouter l'utilisateur au groupe Administrateurs
+
+La commande `Add-LocalGroupMember` permet d'ajouter l'utilisateur au groupe local **Administrateurs**.
+
+```powershell
+Add-LocalGroupMember -Group "Administrateurs" -Member "300157307"
+```
+
+Cette opération permet à l'utilisateur d'obtenir les privilèges d'administration locale sur la machine.
+
+## 4. Vérifier les membres du groupe Administrateurs
+
+La commande suivante permet d'afficher les membres du groupe local Administrateurs :
+
+```powershell
+Get-LocalGroupMember -Group "Administrateurs"
+```
+
+Le résultat confirme que l'utilisateur `300157307` apparaît dans la liste des membres du groupe Administrateurs.
+
+## 5. Vérifier la création de l'utilisateur
+
+La commande suivante permet de vérifier les informations du compte :
+
+```powershell
+Get-LocalUser -Name "300157307" | Select-Object Name,Enabled,FullName,Description
+```
+
+Le résultat confirme que le compte existe, qu'il est activé et que ses informations sont correctes.
+
+## 6. Vérifier l'environnement
+
+La commande suivante permet d'afficher le nom de la machine :
+
+```powershell
 hostname
+```
 
-whoami
+La commande suivante permet de vérifier le système d'exploitation utilisé :
 
-Get-ADDomain
+```powershell
+Get-CimInstance Win32_OperatingSystem | Select-Object Caption
+```
 
-La commande Get-ADDomain permet notamment de vérifier que le serveur est bien connecté à un domaine Active Directory et d’obtenir le nom DNS du domaine.
+Les vérifications permettent de confirmer que les manipulations ont été réalisées sur la machine `DESKTOP-KN5C82G`, sous Microsoft Windows 10 Professionnel.
 
-3. Vérification du module Active Directory
+<img width="2000" height="1500" alt="Capture d’écran 2026-11-30 125227" src="https://github.com/user-attachments/assets/7cff721b-1873-4785-a4c9-68a57e986eb7" />
 
-Le module Active Directory est chargé avec la commande suivante :
 
-Import-Module ActiveDirectory
 
-On peut ensuite afficher les utilisateurs déjà présents dans Active Directory :
+## ✅ Résultat
 
-Get-ADUser -Filter * | Select-Object Name,SamAccountName
+- L'utilisateur local `300157307` a été créé.
+- Le compte est activé.
+- L'utilisateur a été ajouté au groupe local Administrateurs.
+- L'appartenance au groupe a été vérifiée avec PowerShell.
+- Les informations du compte ont été vérifiées.
+- L'environnement utilisé a été identifié.
 
-4. Création du nouvel utilisateur
+## Conclusion
 
-Un compte utilisateur est créé avec New-ADUser. Le mot de passe est demandé de manière sécurisée avec Read-Host -AsSecureString.
+Ce laboratoire m'a permis de pratiquer la gestion des utilisateurs locaux avec PowerShell. J'ai appris à créer un compte utilisateur, à lui attribuer des droits d'administration locale et à vérifier les résultats à l'aide de différentes commandes PowerShell.
 
-$domain = (Get-ADDomain).DNSRoot
-
-New-ADUser `
--Name "Etudiant Admin" `
--GivenName "Etudiant" `
--Surname "Admin" `
--SamAccountName "etudiantadmin" `
--UserPrincipalName "etudiantadmin@$domain" `
--AccountPassword (Read-Host "Mot de passe" -AsSecureString) `
--Enabled $true
-
-Important : le mot de passe réel ne doit pas être écrit dans la documentation, dans le README ou dans une capture d’écran.
-
-5. Attribution des droits d’administration
-
-Pour donner à l’utilisateur les droits d’administration du domaine, il est ajouté au groupe Domain Admins :
-
-Add-ADGroupMember -Identity "Domain Admins" -Members "etudiantadmin"
-
-L’appartenance au groupe est ensuite vérifiée avec :
-
-Get-ADPrincipalGroupMembership "etudiantadmin" | Select-Object Name
-
-Le résultat doit notamment afficher le groupe Domain Admins si l’ajout a été effectué correctement.
-
-6. Vérification du compte
-
-On vérifie que le compte existe bien dans Active Directory :
-
-Get-ADUser -Identity "etudiantadmin"
-
-Get-ADUser -Identity "etudiantadmin" -Properties Enabled,MemberOf
-
-7. Ouverture de la console Active Directory
-
-La console Active Directory Users and Computers peut être ouverte directement depuis PowerShell :
-
-Start-Process dsa.msc
-
-Dans la console, le compte etudiantadmin peut être recherché dans le conteneur Users ou dans l’unité d’organisation utilisée pour le laboratoire.
-
-8. Résultat attendu
-
-Le domaine Active Directory est accessible.
-
-Le module Active Directory fonctionne dans PowerShell.
-
-L’utilisateur etudiantadmin est créé et activé.
-
-L’utilisateur appartient au groupe Domain Admins.
-
-Le compte peut être retrouvé dans Active Directory Users and Computers.
-
-9. Captures d’écran à fournir
-
-Pour documenter la réalisation du laboratoire, les captures suivantes sont recommandées :
-
-PowerShell avec Get-ADDomain montrant le domaine.
-
-PowerShell avec la création de l’utilisateur.
-
-PowerShell montrant l’utilisateur dans le groupe Domain Admins.
-
-Active Directory Users and Computers montrant le compte créé.
-
-10. Conclusion
-
-Ce laboratoire m’a permis de pratiquer l’administration d’Active Directory avec PowerShell. J’ai vérifié le domaine, créé un compte utilisateur et vérifié son appartenance aux groupes d’administration. La console Active Directory permet également de vérifier visuellement la présence du compte
+Malgré le problème rencontré avec Windows Server 2022, j'ai pu réaliser les manipulations demandées sur Windows 10 Professionnel et vérifier la création du compte ainsi que son appartenance au groupe Administrateurs local.
