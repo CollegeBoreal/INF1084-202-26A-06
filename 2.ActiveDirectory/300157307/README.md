@@ -89,13 +89,6 @@ Les vérifications permettent de confirmer que les manipulations ont été réal
 <img width="2000" height="1500" alt="Capture d’écran 2026-11-30 125227" src="https://github.com/user-attachments/assets/7cff721b-1873-4785-a4c9-68a57e986eb7" />
 
 
-Les captures d'écran permettent de documenter les différentes étapes du laboratoire :
-
-- La création de l'utilisateur avec `New-LocalUser`.
-- L'ajout de l'utilisateur au groupe local Administrateurs.
-- La vérification des membres du groupe Administrateurs.
-- La vérification des informations du compte avec `Get-LocalUser`.
-- La vérification du nom de la machine et du système d'exploitation.
 
 ## ✅ Résultat
 
