@@ -1,0 +1,48 @@
+{
+  "assignmentId": 85,
+  "files": [
+    "./.scripts/Participation.md"
+  ],
+  "criteria": [
+    {
+      "name": "readme",
+      "col": 3,
+      "criterionid": 325,
+      "remark": "Quantité README.md",
+      "levels": [
+        867,
+        868,
+        869
+      ]
+    },
+    {
+      "name": "image",
+      "col": 4,
+      "criterionid": 326,
+      "remark": "Présence répertoire images",
+      "levels": [
+        870,
+        871
+      ]
+    },
+    {
+      "name": "app",
+      "col": 5,
+      "criterionid": 327,
+      "remark": "comments",
+      "levels": [
+        872,
+        873,
+        874,
+        875,
+        876
+      ]
+    }
+  ],
+  "impliedPass": {
+    "when": "readme",
+    "exceeds": 869,
+    "set": "image",
+    "levelid": 871
+  }
+}

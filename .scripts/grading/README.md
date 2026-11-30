@@ -57,6 +57,11 @@ curl -X POST "https://${LMS_URL}/webservice/rest/server.php" \
   "cmid": 88,
   "name": "6.Nested"
 }
+{
+  "id": 85,
+  "cmid": 95,
+  "name": "7.DNS"
+}
 
 ```
 
