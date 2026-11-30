@@ -339,6 +339,27 @@ Get-ADGroupMember -Identity "S-1-5-32-555"
 
 <img width="1037" height="972" alt="4" src="https://github.com/user-attachments/assets/9a2332f9-3589-482e-a84f-c2eaeedb80b3" />
 
+
+
+### Configuration de la GPO Drive Maps
+
+La GPO MapSharedFolder a été configurée avec les paramètres suivants :
+
+- Action : Update
+- Location : \\10.7.237.206\SharedResources
+- Drive Letter : Z:
+- Label : SharedResources
+- Reconnect : activé
+
+<img width="663" height="566" alt="8" src="https://github.com/user-attachments/assets/b042b52c-6e31-4f76-be86-eeee2ad26478" />
+
+### Vérification sur CLIENT01
+
+Après reconnexion avec le compte DC151722\Etudiant1, les commandes `net use` et `Get-PSDrive Z` confirment que le lecteur Z: est connecté au partage réseau.
+
+<img width="1005" height="558" alt="9" src="https://github.com/user-attachments/assets/55f08bae-d2f8-4cbc-8e72-2b77974c3b69" />
+
+
 ---
 
 ## Scripts PowerShell
