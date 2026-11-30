@@ -4,8 +4,10 @@
 **Cours :** INF1084 — Administration Windows  
 **Nom :** Oustani Islam  
 **Numéro étudiant :** 300151722  
-**Environnement :** Windows Server 2022 Datacenter  
+**Système :** Windows Server 2022 Datacenter  
 **Domaine :** DC300151722.local
+
+---
 
 ## Informations de connexion
 
@@ -14,29 +16,36 @@
 | Serveur principal | VM01 |
 | Adresse IP principale | 10.7.237.206 |
 | Contrôleur de domaine | DC300151722 |
-| Nom NetBIOS | DC151722 |
+| Adresse IP du contrôleur | 172.16.17.10 |
 | Machine cliente | CLIENT01 |
-| Compte administrateur du domaine | DC151722\Administrator |
+| Adresse IP cliente | 172.16.17.20 |
+| Domaine Active Directory | DC300151722.local |
+| Nom NetBIOS | DC151722 |
+| Administrateur du domaine | DC151722\Administrator |
 | Utilisateur testé | DC151722\Etudiant1 |
-| Mot de passe du laboratoire | Boreal@2026 |
+| Compte de test RDP | VM01\LabRDP |
+| Mot de passe utilisé pendant le laboratoire | Boreal@2026 |
+| Mot de passe demandé par le professeur pour Etudiant1 | Pass123! — modification à effectuer |
+
+> Remarque : les mots de passe ci-dessus sont des identifiants de laboratoire. Il faut éviter de publier des identifiants actifs dans un dépôt public.
 
 ---
 
 ## Objectif
 
-L'objectif de ce laboratoire est de manipuler les objets Active Directory et de configurer les services réseau dans un environnement Windows Server 2022.
+L'objectif de ce laboratoire est de manipuler les objets Active Directory, de configurer un partage réseau SMB, une stratégie de groupe et de vérifier les accès à distance.
 
-Les principales tâches sont :
+Les tâches principales sont :
 
 - Vérifier le domaine Active Directory.
-- Créer des unités d'organisation (OU).
-- Créer un groupe Active Directory Students.
-- Créer des comptes utilisateurs.
-- Configurer un partage SMB.
-- Créer une stratégie de groupe (GPO).
-- Configurer le lecteur réseau Z: avec Drive Maps.
-- Activer et vérifier Remote Desktop (RDP).
-- Vérifier l'accès depuis CLIENT01.
+- Créer et gérer des unités d'organisation.
+- Créer un groupe Students et des utilisateurs.
+- Configurer un dossier partagé SMB.
+- Créer et lier une GPO MapSharedFolder.
+- Configurer automatiquement le lecteur réseau Z:.
+- Vérifier les stratégies appliquées aux utilisateurs.
+- Activer et tester Remote Desktop.
+- Vérifier la communication entre les machines.
 
 ---
 
@@ -45,17 +54,19 @@ Les principales tâches sont :
 | Élément | Configuration |
 |---|---|
 | Serveur Hyper-V | VM01 |
-| Adresse IP de VM01 | 10.7.237.206 |
+| IP de VM01 | 10.7.237.206 |
+| Réseau privé | 172.16.17.0/24 |
+| Passerelle NAT | 172.16.17.1 |
 | Contrôleur de domaine | DC300151722 |
 | IP du contrôleur | 172.16.17.10 |
-| Machine cliente | CLIENT01 |
+| Client | CLIENT01 |
 | IP du client | 172.16.17.20 |
 | Domaine | DC300151722.local |
-| Nom NetBIOS | DC151722 |
+| NetBIOS | DC151722 |
 | OU principale | OU300151722 |
-| OU des utilisateurs | Students |
-| Dossier partagé | C:\SharedResources |
-| Partage SMB | \\10.7.237.206\SharedResources |
+| OU utilisateurs | Students |
+| Partage SMB | SharedResources |
+| Chemin réseau | \\10.7.237.206\SharedResources |
 | Lecteur réseau | Z: |
 | GPO | MapSharedFolder |
 
@@ -67,34 +78,39 @@ VM01 — 10.7.237.206
 ├── Hyper-V
 │   │
 │   ├── DC300151722
-│   │   ├── IP : 172.16.17.10
-│   │   ├── Domaine : DC300151722.local
-│   │   └── Active Directory + DNS
+│   │   ├── 172.16.17.10
+│   │   ├── Active Directory
+│   │   ├── DNS
+│   │   └── DC300151722.local
 │   │
 │   └── CLIENT01
-│       ├── IP : 172.16.17.20
-│       └── Membre du domaine
+│       ├── 172.16.17.20
+│       ├── Membre du domaine
+│       └── Utilisateur Etudiant1
 │
-└── Partage SMB
-    ├── C:\SharedResources
-    ├── \\10.7.237.206\SharedResources
-    └── Lecteur réseau Z:
+├── Partage SMB
+│   ├── C:\SharedResources
+│   └── \\10.7.237.206\SharedResources
+│
+└── Remote Desktop
+    ├── Port TCP 3389
+    └── Compte local VM01\LabRDP
 ```
 
-VM01 est le serveur principal Hyper-V et n'est pas membre du domaine Active Directory. Le contrôleur de domaine est une machine virtuelle distincte.
+VM01 est l'hôte Hyper-V du laboratoire et n'est pas membre du domaine Active Directory.
 
 ---
 
 ## 2. Vérification du domaine Active Directory
 
-Sur DC300151722, les commandes suivantes permettent de vérifier le domaine :
+Sur DC300151722, les commandes suivantes ont été utilisées :
 
 ```powershell
 Get-ADDomain
 Get-ADForest
 ```
 
-Résultats :
+Résultat :
 
 ```text
 DNSRoot     : DC300151722.local
@@ -107,7 +123,7 @@ NetBIOSName : DC151722
 Get-ADOrganizationalUnit -Filter * | Format-Table Name, DistinguishedName -AutoSize
 ```
 
-Les unités d'organisation configurées sont :
+Les unités d'organisation sont :
 
 - OU300151722
 - Students
@@ -123,15 +139,15 @@ OU=Students,OU=OU300151722,DC=DC300151722,DC=local
 
 ### PHOTO 1 — VÉRIFICATION ACTIVE DIRECTORY
 
-<img width="1060" height="1010" alt="1" src="https://github.com/user-attachments/assets/f2f560da-a2b8-486e-a1ea-03ce41b45092" />
+<img width="1060" height="1010" alt="Photo 1 - Active Directory" src="https://github.com/user-attachments/assets/f2f560da-a2b8-486e-a1ea-03ce41b45092" />
 
 ---
 
 ## 3. Création du groupe et des utilisateurs Active Directory
 
-Le groupe Active Directory Students permet de regrouper les utilisateurs du laboratoire.
+Un groupe Active Directory nommé Students a été préparé pour regrouper les comptes étudiants.
 
-Les comptes prévus sont :
+Les utilisateurs du laboratoire sont :
 
 ```text
 Etudiant1
@@ -141,7 +157,7 @@ Etudiant2
 ### Vérification du groupe
 
 ```powershell
-Get-ADGroup -Identity "Students"
+Get-ADGroup -Identity Students
 ```
 
 ### Vérification des utilisateurs
@@ -153,46 +169,46 @@ Get-ADUser -Filter * -SearchBase "OU=Students,OU=OU300151722,DC=DC300151722,DC=l
 ### Vérification des membres du groupe
 
 ```powershell
-Get-ADGroupMember -Identity "Students"
+Get-ADGroupMember -Identity Students
 ```
 
-Le compte Etudiant1 a été créé et vérifié dans l'OU Students avec l'état Enabled : True.
+Le compte Etudiant1 a été créé et activé avec succès.
 
-### Connexion de Etudiant1
+### Vérification de connexion
 
-La connexion avec le compte :
-
-```text
-DC151722\Etudiant1
-```
-
-a été effectuée avec succès depuis CLIENT01.
-
-Commandes utilisées :
+Sur CLIENT01 :
 
 ```powershell
 whoami
 hostname
 ```
 
-Résultat :
+Résultat obtenu :
 
 ```text
 dc151722\etudiant1
 CLIENT01
 ```
 
+Cela confirme que Etudiant1 peut ouvrir une session sur CLIENT01.
+
 ---
 
-## 4. Création du dossier partagé SMB
+## 4. Création du partage SMB
 
-Le professeur vérifie le partage situé sur VM01 à l'adresse :
+Un dossier partagé a été configuré sur le serveur VM01.
+
+### Emplacement du dossier
 
 ```text
-\\10.7.237.206\SharedResources
+C:\SharedResources
 ```
 
-Le dossier a été créé sur VM01 avec PowerShell.
+### Nom du partage
+
+```text
+SharedResources
+```
 
 ### Création du dossier
 
@@ -200,21 +216,19 @@ Le dossier a été créé sur VM01 avec PowerShell.
 New-Item -Path "C:\SharedResources" -ItemType Directory -Force
 ```
 
-### Création du partage SMB
+### Configuration du partage
 
 ```powershell
 New-SmbShare -Name "SharedResources" -Path "C:\SharedResources" -ReadAccess "Authenticated Users" -FullAccess "Administrators"
 ```
 
-### Vérification
+### Vérification du partage
 
 ```powershell
 Get-SmbShare -Name SharedResources
-Get-SmbShareAccess -Name SharedResources
-Test-Path "C:\SharedResources"
 ```
 
-Résultats obtenus :
+Résultat :
 
 ```text
 Name            Path
@@ -222,26 +236,32 @@ Name            Path
 SharedResources C:\SharedResources
 ```
 
-Les autorisations SMB configurées sont :
+### Vérification des permissions SMB
 
-| Groupe | Autorisation |
+```powershell
+Get-SmbShareAccess -Name SharedResources
+```
+
+Résultat obtenu :
+
+| Compte ou groupe | Autorisation |
 |---|---|
 | Administrators | Full |
 | Authenticated Users | Read |
 
 Le partage existe et son état est Online.
 
-### PHOTO 2 — CRÉATION DU PARTAGE SMB
+### PHOTO 2 — CONFIGURATION DU PARTAGE SMB
 
-<img width="1076" height="1006" alt="2" src="https://github.com/user-attachments/assets/f052de95-aa29-4695-a432-3ff32602a0a3" />
+<img width="1076" height="1006" alt="Photo 2 - Partage SMB" src="https://github.com/user-attachments/assets/f052de95-aa29-4695-a432-3ff32602a0a3" />
 
 ---
 
 ## 5. Vérification de l'accès SMB depuis CLIENT01
 
-J'ai vérifié la communication entre CLIENT01 et VM01.
+### Test de connectivité SMB
 
-### Test du port SMB
+Depuis CLIENT01 :
 
 ```powershell
 Test-NetConnection 10.7.237.206 -Port 445
@@ -261,19 +281,31 @@ Le port SMB 445 est accessible.
 Test-Path "\\10.7.237.206\SharedResources"
 ```
 
-Le premier test a retourné False, indiquant que le partage n'était pas accessible avec l'authentification utilisée.
+Résultat initial :
 
-### Connexion avec un compte local de VM01
+```text
+False
+```
 
-Pour vérifier l'accès, un compte local nommé LabShare a été utilisé.
+Le partage était accessible au niveau réseau, mais l'authentification utilisée n'était pas suffisante pour accéder aux fichiers.
+
+### Connexion avec un compte local
+
+Un compte local LabShare a été créé sur VM01 pour vérifier le partage.
+
+Depuis CLIENT01 :
 
 ```powershell
 net use Z: \\10.7.237.206\SharedResources /user:VM01\LabShare *
 ```
 
-Après saisie du mot de passe, la connexion a réussi.
+Après saisie du mot de passe correct :
 
-### Vérification du lecteur
+```text
+The command completed successfully.
+```
+
+### Vérification du lecteur Z:
 
 ```powershell
 Get-PSDrive Z
@@ -288,21 +320,21 @@ Name  Provider    Root
 Z     FileSystem  \\10.7.237.206\SharedResources
 ```
 
-Le dossier partagé est accessible depuis CLIENT01.
+Le partage SMB est désormais accessible depuis CLIENT01 avec l'authentification locale configurée.
 
-### PHOTO 3 — ANCIENNE CONFIGURATION DU LECTEUR
+### PHOTO 3 — CONFIGURATION INITIALE DU LECTEUR
 
-<img width="1012" height="955" alt="3" src="https://github.com/user-attachments/assets/9ee4cc76-9b56-47a8-91fd-bc522ba3889e" />
+<img width="1012" height="955" alt="Photo 3 - Lecteur réseau" src="https://github.com/user-attachments/assets/9ee4cc76-9b56-47a8-91fd-bc522ba3889e" />
 
-### PHOTO 5 — PREMIÈRE CONNEXION SMB RÉUSSIE
+### PHOTO 5 — CONNEXION SMB RÉUSSIE
 
-<img width="982" height="530" alt="Connexion SMB" src="https://github.com/user-attachments/assets/85e59775-5943-4cb9-8724-c90415f301c5" />
+<img width="982" height="530" alt="Photo 5 - Connexion SMB" src="https://github.com/user-attachments/assets/85e59775-5943-4cb9-8724-c90415f301c5" />
 
 ---
 
 ## 6. Création de la GPO MapSharedFolder
 
-Une stratégie de groupe nommée MapSharedFolder a été utilisée pour configurer le lecteur réseau Z:.
+Une stratégie de groupe nommée MapSharedFolder a été créée pour le mappage du lecteur réseau Z:.
 
 ### Vérification de la GPO
 
@@ -313,9 +345,7 @@ Import-Module GroupPolicy
 Get-GPO -Name "MapSharedFolder"
 ```
 
-La commande a confirmé que la GPO existait déjà.
-
-Résultats :
+Résultat :
 
 ```text
 DisplayName : MapSharedFolder
@@ -323,46 +353,51 @@ DomainName  : DC300151722.local
 GpoStatus   : AllSettingsEnabled
 ```
 
-### Liaison à l'OU Students
-
-La GPO a été liée à l'OU Students avec PowerShell :
+### Liaison avec l'OU Students
 
 ```powershell
 New-GPLink -Name "MapSharedFolder" -Target "OU=Students,OU=OU300151722,DC=DC300151722,DC=local"
 ```
 
-### Vérification
+La commande a permis de lier la GPO à l'OU Students.
+
+### Vérification de la liaison
 
 ```powershell
 Get-GPInheritance -Target "OU=Students,OU=OU300151722,DC=DC300151722,DC=local"
 ```
 
-Résultat obtenu :
+Résultat :
 
 ```text
 Name     : students
 GpoLinks : {MapSharedFolder}
 ```
 
-La stratégie est liée à l'OU Students et la liaison est activée.
+La GPO est correctement liée et activée.
+
+### PHOTO 6 — GPO MAPSHAREDFOLDER LIÉE À STUDENTS
+
+\\\\\\\\\ PHOTO 6 — LIAISON DE LA GPO /////////
 
 ---
 
-## 7. Configuration du lecteur Z: dans Drive Maps
+## 7. Configuration du lecteur réseau Z: avec Drive Maps
 
 La stratégie MapSharedFolder a été configurée dans Group Policy Management Editor.
 
-Chemin :
+Chemin utilisé :
 
 ```text
 User Configuration
 └── Preferences
     └── Windows Settings
         └── Drive Maps
-            └── Z:
 ```
 
-### Paramètres configurés
+Dans Drive Maps, un lecteur réseau Z: a été ajouté.
+
+### Paramètres
 
 | Paramètre | Valeur |
 |---|---|
@@ -371,19 +406,19 @@ User Configuration
 | Reconnect | Activé |
 | Label as | SharedResources |
 | Drive Letter | Z: |
-| Connect as | Non renseigné |
+| Connect as | Vide |
 
-### PHOTO 8 — CONFIGURATION DE LA GPO DRIVE MAPS
+Cette configuration permet à la stratégie d'effectuer le mappage du lecteur Z: pour les utilisateurs concernés, sous réserve des autorisations et de l'authentification sur le serveur SMB.
 
-<img width="663" height="566" alt="PHOTO 8 - Configuration Drive Maps" src="https://github.com/user-attachments/assets/b042b52c-6e31-4f76-be86-eeee2ad26478" />
+### PHOTO 8 — CONFIGURATION GPO DRIVE MAPS
 
-La capture montre la configuration du lecteur réseau Z: dans la GPO MapSharedFolder.
+![Photo 8 - Configuration du lecteur Z](images/8.png)
 
 ---
 
 ## 8. Application de la GPO sur CLIENT01
 
-Après la configuration, j'ai ouvert une session sur CLIENT01 avec :
+Après avoir configuré MapSharedFolder, une session a été ouverte sur CLIENT01 avec le compte :
 
 ```text
 DC151722\Etudiant1
@@ -395,7 +430,7 @@ DC151722\Etudiant1
 gpupdate /force
 ```
 
-Résultat :
+Résultats :
 
 ```text
 Computer Policy update has completed successfully.
@@ -408,113 +443,87 @@ User Policy update has completed successfully.
 gpresult /r
 ```
 
-Dans la section Applied Group Policy Objects, la stratégie suivante apparaît :
+Dans la section USER SETTINGS :
 
 ```text
+Applied Group Policy Objects
+----------------------------
 MapSharedFolder
 ```
 
-Cela confirme que la GPO est appliquée à l'utilisateur Etudiant1.
+Le résultat confirme que la GPO MapSharedFolder est appliquée à Etudiant1.
 
-### PHOTO 10 — VÉRIFICATION DE GPO MAPSHAREDFOLDER
+### PHOTO 10 — APPLICATION DE LA GPO MAPSHAREDFOLDER
 
-\\\\\\\\\ PHOTO 10 — GPO MAPSHAREDFOLDER APPLIQUÉE /////////
+\\\\\\\\\ PHOTO 10 — GPRESULT MAPSHAREDFOLDER /////////
 
 ---
 
 ## 9. Vérification finale du lecteur réseau Z:
 
-Après une nouvelle ouverture de session avec Etudiant1 sur CLIENT01, les commandes suivantes ont été exécutées :
+Après une nouvelle connexion sur CLIENT01 avec Etudiant1, les commandes suivantes ont été exécutées :
 
 ```powershell
 whoami
-hostname
 net use
 Get-PSDrive Z
 ```
 
-Résultats :
+### Résultats
 
 ```text
-Utilisateur : dc151722\etudiant1
-Machine     : CLIENT01
+dc151722\etudiant1
+```
 
+```text
 Status  Local  Remote
 ------  -----  -------------------------------
 OK      Z:     \\10.7.237.206\SharedResources
 ```
 
-La commande Get-PSDrive Z confirme également :
+La commande Get-PSDrive Z retourne :
 
 ```text
-Z:  FileSystem  \\10.7.237.206\SharedResources
+Z  FileSystem  \\10.7.237.206\SharedResources
 ```
 
-Le lecteur réseau Z: est accessible après reconnexion avec Etudiant1.
+Le lecteur Z: est accessible après reconnexion.
 
-Une connexion manuelle avec les identifiants locaux VM01\LabShare avait cependant été réalisée auparavant. Il reste à confirmer le fonctionnement sur une session sans identifiants SMB préalablement enregistrés pour valider entièrement l'authentification automatique.
+La GPO est appliquée, mais une authentification SMB manuelle avec VM01\LabShare ayant été effectuée auparavant, le fonctionnement sans identifiants locaux préalablement enregistrés reste à vérifier.
 
 ### PHOTO 9 — VÉRIFICATION DU LECTEUR Z SUR CLIENT01
 
-<img width="1005" height="558" alt="PHOTO 9 - Vérification du lecteur Z" src="https://github.com/user-attachments/assets/55f08bae-d2f8-4cbc-8e72-2b77974c3b69" />
+![Photo 9 - Lecteur Z connecté](images/9.png)
 
 ---
 
 ## 10. Configuration de Remote Desktop (RDP)
 
-Remote Desktop permet de se connecter à une machine à distance.
+Remote Desktop a été configuré pour permettre l'accès à distance.
 
 ### Activation de RDP
 
+Sur VM01 :
+
 ```powershell
-Set-ItemProperty -Path "HKLM:\System\CurrentControlSet\Control\Terminal Server" -Name "fDenyTSConnections" -Value 0
+Set-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Control\Terminal Server" -Name "fDenyTSConnections" -Value 0
 ```
 
 ### Vérification
 
 ```powershell
-Get-ItemProperty -Path "HKLM:\System\CurrentControlSet\Control\Terminal Server" -Name "fDenyTSConnections"
+Get-ItemPropertyValue -Path "HKLM:\SYSTEM\CurrentControlSet\Control\Terminal Server" -Name "fDenyTSConnections"
 ```
 
-Résultat attendu lorsque RDP est activé :
+Résultat obtenu :
 
 ```text
-fDenyTSConnections : 0
+0
 ```
 
-### Activation du pare-feu RDP
+Cette valeur confirme que Remote Desktop est activé.
 
-```powershell
-Enable-NetFirewallRule -DisplayGroup "Remote Desktop"
-```
-
-### Vérification
-
-```powershell
-Get-NetFirewallRule -DisplayGroup "Remote Desktop" | Select-Object DisplayName, Enabled
-```
-
-### Autorisation de Etudiant1 sur CLIENT01
-
-Sur CLIENT01, le compte Etudiant1 a été ajouté au groupe Remote Desktop Users.
-
-```powershell
-Add-LocalGroupMember -Group "Remote Desktop Users" -Member "DC151722\Etudiant1"
-```
-
-Vérification :
-
-```powershell
-Get-LocalGroupMember -Group "Remote Desktop Users"
-```
-
-Résultat :
-
-```text
-DC151722\Etudiant1
-```
-
-Le service Remote Desktop Services a été vérifié :
+### Vérification du service
 
 ```powershell
 Get-Service TermService
@@ -523,24 +532,149 @@ Get-Service TermService
 Résultat :
 
 ```text
-Status  Name
-------- -----------
-Running TermService
+Status   Name
+-------  -----------
+Running  TermService
 ```
 
-L'utilisateur Etudiant1 a ensuite réussi à ouvrir une session sur CLIENT01.
+### Vérification du port RDP depuis CLIENT01
 
-Le test RDP demandé par le professeur vers VM01 (10.7.237.206) doit être validé séparément.
+```powershell
+Test-NetConnection 10.7.237.206 -Port 3389
+```
 
-### PHOTO 4 — CONFIGURATION RDP
+Résultat :
 
-<img width="1037" height="972" alt="4" src="https://github.com/user-attachments/assets/9a2332f9-3589-482e-a84f-c2eaeedb80b3" />
+```text
+ComputerName     : 10.7.237.206
+RemoteAddress    : 10.7.237.206
+RemotePort       : 3389
+SourceAddress    : 172.16.17.20
+TcpTestSucceeded : True
+```
+
+Le port 3389 est accessible depuis CLIENT01.
+
+### PHOTO 11 — TEST DU PORT RDP 3389
+
+<img width="1111" height="388" alt="11" src="https://github.com/user-attachments/assets/b95b159e-9377-4678-8caa-d6c3a3bfdb74" />
 
 ---
 
-## 11. Scripts PowerShell
+## 11. Vérification des autorisations RDP
 
-Deux scripts sont présents dans le dépôt GitHub.
+Sur VM01, les paramètres suivants ont été vérifiés :
+
+```powershell
+hostname
+Get-LocalUser -Name Administrator
+Get-Service TermService
+```
+
+Résultats :
+
+```text
+hostname : VM01
+Administrator : Enabled
+TermService : Running
+```
+
+### Vérification des groupes
+
+```powershell
+whoami /groups
+```
+
+Le compte Administrator appartient au groupe Administrators.
+
+### Vérification des droits RDP
+
+```powershell
+secedit /export /cfg "$env:TEMP\rdp-rights.inf" /areas USER_RIGHTS
+```
+
+```powershell
+Select-String -Path "$env:TEMP\rdp-rights.inf" -Pattern "SeRemoteInteractiveLogonRight|SeDenyRemoteInteractiveLogonRight"
+```
+
+Résultat obtenu :
+
+```text
+SeRemoteInteractiveLogonRight = *S-1-5-32-544,*S-1-5-32-555
+```
+
+Cela autorise les groupes Administrators et Remote Desktop Users à ouvrir une session RDP, sous réserve des autres politiques applicables.
+
+---
+
+## 12. Création du compte LabRDP et connexion réussie
+
+Les premiers essais de connexion RDP avec les comptes Administrator et Etudiant1 ont échoué.
+
+Les événements de sécurité Windows ont permis d'identifier :
+
+```text
+VM01\Administrator : 0xC000006A
+DC151722\Etudiant1 : 0xC0000064
+```
+
+Le premier code indique un mot de passe incorrect et le second un compte non reconnu par VM01.
+
+Pour vérifier RDP sans modifier l'administrateur principal, un compte local LabRDP a été créé sur VM01.
+
+### Création du compte
+
+```powershell
+New-LocalUser -Name "LabRDP" -Password (Read-Host "Mot de passe LabRDP" -AsSecureString) -Description "Compte de test RDP laboratoire"
+```
+
+### Autorisation RDP
+
+```powershell
+Add-LocalGroupMember -Group "Remote Desktop Users" -Member "VM01\LabRDP"
+```
+
+### Connexion depuis CLIENT01
+
+```powershell
+mstsc /v:10.7.237.206
+```
+
+Identifiant utilisé :
+
+```text
+VM01\LabRDP
+```
+
+La connexion Bureau à distance a réussi.
+
+### Vérification dans la session distante
+
+```powershell
+whoami
+hostname
+```
+
+Résultats obtenus :
+
+```text
+vm01\labrdp
+VM01
+```
+
+Ces résultats confirment l'ouverture d'une session RDP sur VM01 depuis CLIENT01.
+
+### PHOTO 12 — CONNEXION RDP RÉUSSIE
+
+<img width="1111" height="388" alt="11" src="https://github.com/user-attachments/assets/0743e306-441a-437b-a648-e647b1346629" />
+
+**Résultat :** l'accès RDP au serveur VM01 fonctionne avec le compte local LabRDP.
+
+---
+
+## 13. Scripts PowerShell
+
+Deux scripts ont été préparés pour les opérations du laboratoire.
 
 ### utilisateurs1.ps1
 
@@ -549,8 +683,8 @@ Ce script documente :
 - La création des utilisateurs.
 - La création du groupe Students.
 - L'ajout des utilisateurs au groupe.
-- La création d'un dossier partagé.
-- La configuration d'un partage SMB.
+- La création du dossier partagé.
+- La configuration du partage SMB.
 
 [Consulter utilisateurs1.ps1](utilisateurs1.ps1)
 
@@ -558,54 +692,60 @@ Ce script documente :
 
 Ce script documente :
 
-- La création de la GPO MapSharedFolder.
-- La liaison avec une OU.
-- La préparation d'un script pour le lecteur Z:.
+- La création de MapSharedFolder.
+- La liaison de la GPO.
+- La préparation d'un lecteur réseau Z:.
 
 [Consulter utilisateurs2.ps1](utilisateurs2.ps1)
 
-Les scripts initiaux utilisaient certains anciens chemins, notamment SRV300151722 et une OU Students directement sous le domaine. La configuration actuelle vérifiée est celle décrite dans ce README. Les anciens scripts doivent être adaptés avant toute nouvelle exécution.
+Les scripts initiaux contiennent certains anciens noms ou chemins. Ils doivent être adaptés à l'architecture actuelle avant une nouvelle exécution.
 
 ---
 
-## 12. Résultats du laboratoire
+## 14. Résultats finaux
 
 | Élément | Résultat |
 |---|---|
 | Domaine Active Directory | Vérifié |
 | Contrôleur DC300151722 | Fonctionnel |
-| Machine CLIENT01 | Fonctionnelle |
+| CLIENT01 | Fonctionnel |
 | OU Students | Vérifiée |
-| Compte Etudiant1 | Créé et activé |
-| Connexion Etudiant1 | Réussie |
-| Partage SMB SharedResources | Créé |
-| Connexion SMB port 445 | Réussie |
-| Lecteur Z: | Accessible |
+| Compte Etudiant1 | Activé |
+| Connexion de Etudiant1 | Réussie |
+| Partage SharedResources | Créé |
+| Port SMB 445 | Accessible |
+| Connexion au partage SMB | Réussie avec LabShare |
 | GPO MapSharedFolder | Créée et liée |
-| GPO appliquée à Etudiant1 | Confirmée |
+| Application de la GPO | Confirmée |
+| Lecteur Z: | Connecté |
 | Lecteur Z: après reconnexion | Présent, statut OK |
-| Remote Desktop sur CLIENT01 | Configuré |
-| Accès RDP à VM01 par le professeur | À confirmer |
+| Service RDP | Running |
+| Port RDP 3389 | Accessible |
+| Compte LabRDP | Créé |
+| Connexion RDP avec LabRDP | Réussie |
+| Authentification directe de Etudiant1 sur VM01 | Non validée |
+| Mot de passe Etudiant1 Pass123! | À configurer |
 
 ---
 
 ## Conclusion
 
-Ce laboratoire m'a permis de mieux comprendre l'administration des objets Active Directory et des ressources réseau sous Windows Server 2022.
+Ce laboratoire m'a permis de pratiquer l'administration des objets Active Directory et des services réseau dans Windows Server 2022.
 
-J'ai pu :
+J'ai réussi à :
 
 - Vérifier le domaine Active Directory.
-- Utiliser les unités d'organisation.
+- Gérer les unités d'organisation.
 - Vérifier les utilisateurs et les groupes.
-- Configurer un partage SMB sur VM01.
-- Tester l'accès au partage depuis CLIENT01.
-- Créer et lier une stratégie de groupe.
+- Créer un partage SMB sur VM01.
+- Tester la communication entre les machines.
+- Configurer la GPO MapSharedFolder.
+- Appliquer la stratégie à l'OU Students.
 - Configurer le lecteur Z: avec Drive Maps.
-- Vérifier l'application de la GPO avec gpresult.
-- Vérifier l'accès au lecteur réseau après reconnexion.
-- Configurer les autorisations RDP sur CLIENT01.
+- Vérifier l'accès au lecteur réseau sur CLIENT01.
+- Activer et vérifier Remote Desktop.
+- Établir une connexion RDP réussie de CLIENT01 vers VM01 avec LabRDP.
 
-**Résultat final :** le domaine DC300151722.local fonctionne, la GPO MapSharedFolder est appliquée à Etudiant1, et le lecteur Z: est accessible depuis CLIENT01.
+**Résultat final :** le domaine DC300151722.local fonctionne, la GPO MapSharedFolder est appliquée à Etudiant1, le lecteur Z: est accessible et une connexion RDP à VM01 a été validée avec LabRDP.
 
-La vérification de l'accès RDP au serveur principal VM01 reste à compléter selon les exigences du professeur.
+Il reste à aligner le mot de passe de Etudiant1 sur la consigne du professeur et à vérifier les éventuelles exigences d'authentification directe des utilisateurs du domaine sur VM01.
