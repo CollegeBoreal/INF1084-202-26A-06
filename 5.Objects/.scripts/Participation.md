@@ -18,8 +18,8 @@
 |--------------------|----------------------------------------------|
 | :x:                | Rien dans README.md                        |
 | :3rd_place_medal:  | Etudiant1/Pass123! Créé                    |
-| :2nd_place_medal:  | \\:link: IP \SharedResources Créé            |
-| :1st_place_medal:  | \\:link: IP \SharedResources Accessible      |
+| :2nd_place_medal:  | \\ :link: IP \SharedResources Créé            |
+| :1st_place_medal:  | \\ :link: IP \SharedResources Accessible      |
 | :trophy:           | README.md impeccable                       |
 
 ## :a: Présence

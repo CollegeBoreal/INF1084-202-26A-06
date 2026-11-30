@@ -22,8 +22,8 @@ function Write-LabParticipationHeader {
     Write-Output "|--------------------|----------------------------------------------|"
     Write-Output "| :x:                | Rien dans `README.md`                        |"
     Write-Output "| :3rd_place_medal:  | `Etudiant1/Pass123!` Créé                    |"
-    Write-Output "| :2nd_place_medal:  | \\:link: IP \SharedResources Créé            |"
-    Write-Output "| :1st_place_medal:  | \\:link: IP \SharedResources Accessible      |"
+    Write-Output "| :2nd_place_medal:  | \\ :link: IP \SharedResources Créé            |"
+    Write-Output "| :1st_place_medal:  | \\ :link: IP \SharedResources Accessible      |"
     Write-Output "| :trophy:           | `README.md` impeccable                       |"
 
 }
