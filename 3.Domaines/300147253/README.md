@@ -25,6 +25,24 @@ Le niveau fonctionnel du domaine et de la forêt était Windows Server 2016, ce 
 Conclusion
 Ce laboratoire m'a permis de comprendre les principales étapes de l'installation et de la configuration d'un domaine Active Directory sur Windows Server 2022.
 J'ai réussi à renommer le serveur, à vérifier l'installation du rôle AD DS, à créer un domaine et une forêt Active Directory, ainsi qu'à confirmer l'installation du service DNS.
-Les commandes de vérification ont fonctionné correctement et ont confirmé la création du domaine. Ce travail m'a permis de développer mes compétences en administration de serveurs Windows et de mieux comprendre le rôle d'Active Directory dans la gestion centralisée d'un réseau informatique.
+Les commandes de vérification ont fonctionné correctement et ont confirmé la création du domaine. Ce travail m'a permis de développer mes compétences en administration de serveurs Windows et de mieux comprendre le rôle d'Active Directory dans la gestion centralisée d'un réseau informatique.<img width="960" height="540" alt="Capture 1" src="https://github.com/user-attachments/assets/64b1034c-4a8e-418d-a3b0-dae5d9514f6c" />
+<img width="960" height="540" alt="Capture 2" src="https://github.com/user-attachments/assets/f83ca6e1-01e4-4be9-9afc-734a1e4cea0d" />
+<img width="960" height="540" alt="Capture 3" src="https://github.com/user-attachments/assets/6459e0f3-e248-49f0-9386-d604360e08b9" />
+<img width="960" height="540" alt="Capture 5" src="https://github.com/user-attachments/assets/a88e649a-8fb7-4c6b-8fa5-cc299b0c9cd0" />
+<img width="960" height="540" alt="Capture 6" src="https://github.com/user-attachments/assets/2159e15f-3aad-4b69-88f5-ffcd37b9fa30" />
+<img width="960" height="540" alt="Capture 7" src="https://github.com/user-attachments/assets/af46646d-832a-44f6-a2dd-a4edcfb659ab" />
+<img width="960" height="540" alt="Capture 8" src="https://github.com/user-attachments/assets/0092e59a-2ea9-4b1d-b1b8-6b4fda092f90" />
+<img width="960" height="540" alt="Capture 9" src="https://github.com/user-attachments/assets/bace1d89-cc36-49c6-8fc1-1b798098ddd0" />
+<img width="960" height="540" alt="Capture 10" src="https://github.com/user-attachments/assets/0b0f2941-657e-44c0-91f2-1da8846a5dc0" />
+<img width="960" height="540" alt="Capture 11" src="https://github.com/user-attachments/assets/8b316bb2-63a6-480d-b7dd-c7465b8490e0" />
+
+
+
+
+
+
+
+
+
 
 
