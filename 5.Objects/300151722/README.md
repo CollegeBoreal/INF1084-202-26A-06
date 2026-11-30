@@ -1,142 +1,220 @@
-# Laboratoire 5 - Objets Active Directory, partage et RDP
 
-**Nom : Oustani Islam**  
-**ID : 300151722**  
-**Système : Windows Server 2022 Datacenter**  
-**Domaine : DC300151722.local**  
-**Serveur : SRV300151722**
+# Laboratoire 5 — Objets Active Directory, partage SMB, GPO et RDP
+
+**Cours :** INF1084 — Administration Windows  
+**Nom :** Oustani Islam  
+**Numéro étudiant :** 300151722  
+**Environnement :** Windows Server 2022 Datacenter  
+**Domaine :** DC300151722.local
+
+## Informations de connexion
+
+| Élément | Configuration |
+|---|---|
+| Serveur principal | VM01 |
+| Adresse IP principale | 10.7.237.206 |
+| Contrôleur de domaine | DC300151722 |
+| Nom NetBIOS | DC151722 |
+| Machine cliente | CLIENT01 |
+| Compte administrateur du domaine | DC151722\Administrator |
+| Utilisateur testé | DC151722\Etudiant1 |
+| Mot de passe du laboratoire | Boreal@2026 |
 
 ---
 
 ## Objectif
 
-L'objectif de ce laboratoire est de manipuler différents objets Active Directory avec PowerShell et de mettre en place un environnement permettant :
+L'objectif de ce laboratoire est de manipuler les objets Active Directory et de configurer les services réseau dans un environnement Windows Server 2022.
 
-- la création d'une unité d'organisation `Students` ;
-- la création d'un groupe Active Directory `Students` ;
-- la création de comptes utilisateurs ;
-- la création d'un dossier partagé SMB ;
-- la création et la liaison d'une GPO ;
-- le mappage automatique d'un lecteur réseau `Z:` ;
-- l'activation de Remote Desktop ;
-- l'autorisation du groupe `Students` à utiliser RDP.
+Les principales tâches sont :
+
+- Vérifier le domaine Active Directory.
+- Créer des unités d'organisation (OU).
+- Créer un groupe Active Directory Students.
+- Créer des comptes utilisateurs.
+- Configurer un partage SMB.
+- Créer une stratégie de groupe (GPO).
+- Configurer le lecteur réseau Z: avec Drive Maps.
+- Activer et vérifier Remote Desktop (RDP).
+- Vérifier l'accès depuis CLIENT01.
 
 ---
 
-## 1. Vérification du domaine Active Directory
+## 1. Architecture de l'environnement
 
-Les informations du domaine ont été récupérées avec PowerShell :
+| Élément | Configuration |
+|---|---|
+| Serveur Hyper-V | VM01 |
+| Adresse IP de VM01 | 10.7.237.206 |
+| Contrôleur de domaine | DC300151722 |
+| IP du contrôleur | 172.16.17.10 |
+| Machine cliente | CLIENT01 |
+| IP du client | 172.16.17.20 |
+| Domaine | DC300151722.local |
+| Nom NetBIOS | DC151722 |
+| OU principale | OU300151722 |
+| OU des utilisateurs | Students |
+| Dossier partagé | C:\SharedResources |
+| Partage SMB | \\10.7.237.206\SharedResources |
+| Lecteur réseau | Z: |
+| GPO | MapSharedFolder |
 
-```powershell
-$domain = Get-ADDomain
+### Schéma de l'architecture
 
-$domain.DNSRoot
-$domain.NetBIOSName
+```text
+VM01 — 10.7.237.206
+│
+├── Hyper-V
+│   │
+│   ├── DC300151722
+│   │   ├── IP : 172.16.17.10
+│   │   ├── Domaine : DC300151722.local
+│   │   └── Active Directory + DNS
+│   │
+│   └── CLIENT01
+│       ├── IP : 172.16.17.20
+│       └── Membre du domaine
+│
+└── Partage SMB
+    ├── C:\SharedResources
+    ├── \\10.7.237.206\SharedResources
+    └── Lecteur réseau Z:
 ```
 
-Résultat :
+VM01 est le serveur principal Hyper-V et n'est pas membre du domaine Active Directory. Le contrôleur de domaine est une machine virtuelle distincte.
+
+---
+
+## 2. Vérification du domaine Active Directory
+
+Sur DC300151722, les commandes suivantes permettent de vérifier le domaine :
+
+```powershell
+Get-ADDomain
+Get-ADForest
+```
+
+Résultats :
 
 ```text
 DNSRoot     : DC300151722.local
-NetBIOSName : DC300151722
+NetBIOSName : DC151722
 ```
 
-Une unité d'organisation nommée `Students` a ensuite été créée :
+### Vérification des unités d'organisation
 
 ```powershell
-New-ADOrganizationalUnit `
-    -Name "Students" `
-    -Path "DC=DC300151722,DC=local"
+Get-ADOrganizationalUnit -Filter * | Format-Table Name, DistinguishedName -AutoSize
 ```
 
-Vérification :
+Les unités d'organisation configurées sont :
 
-```powershell
-Get-ADOrganizationalUnit -Filter 'Name -eq "Students"'
-```
+- OU300151722
+- Students
+- Groups
+- Workstations
+- Servers
 
-Résultat :
+Le chemin de l'OU Students est :
 
 ```text
-DistinguishedName : OU=Students,DC=DC300151722,DC=local
-Name              : Students
-ObjectClass       : organizationalUnit
+OU=Students,OU=OU300151722,DC=DC300151722,DC=local
 ```
 
-### Preuve
+### PHOTO 1 — VÉRIFICATION ACTIVE DIRECTORY
 
 <img width="1060" height="1010" alt="1" src="https://github.com/user-attachments/assets/f2f560da-a2b8-486e-a1ea-03ce41b45092" />
 
 ---
 
-## 2. Création du groupe et des utilisateurs Active Directory
+## 3. Création du groupe et des utilisateurs Active Directory
 
-Le groupe Active Directory `Students` a été créé afin de regrouper les utilisateurs autorisés à accéder aux différentes ressources.
+Le groupe Active Directory Students permet de regrouper les utilisateurs du laboratoire.
 
-Les comptes suivants ont été créés :
+Les comptes prévus sont :
 
 ```text
 Etudiant1
 Etudiant2
 ```
 
-Les utilisateurs ont été placés dans l'OU :
-
-```text
-OU=Students,DC=DC300151722,DC=local
-```
-
 ### Vérification du groupe
 
 ```powershell
-Get-ADGroup -Identity Students
-```
-
-Résultat :
-
-```text
-Name       : Students
-GroupScope : Global
-ObjectClass: group
+Get-ADGroup -Identity "Students"
 ```
 
 ### Vérification des utilisateurs
 
 ```powershell
-Get-ADUser -Filter * `
-    -SearchBase "OU=Students,DC=DC300151722,DC=local"
+Get-ADUser -Filter * -SearchBase "OU=Students,OU=OU300151722,DC=DC300151722,DC=local"
 ```
 
-Les deux comptes apparaissent avec :
+### Vérification des membres du groupe
+
+```powershell
+Get-ADGroupMember -Identity "Students"
+```
+
+Le compte Etudiant1 a été créé et vérifié dans l'OU Students avec l'état Enabled : True.
+
+### Connexion de Etudiant1
+
+La connexion avec le compte :
 
 ```text
-Etudiant1 - Enabled : True
-Etudiant2 - Enabled : True
+DC151722\Etudiant1
+```
+
+a été effectuée avec succès depuis CLIENT01.
+
+Commandes utilisées :
+
+```powershell
+whoami
+hostname
+```
+
+Résultat :
+
+```text
+dc151722\etudiant1
+CLIENT01
 ```
 
 ---
 
-## 3. Création du dossier partagé
+## 4. Création du dossier partagé SMB
 
-Un dossier partagé a été créé sur le serveur :
-
-```text
-C:\SharedResources
-```
-
-Le partage SMB porte le nom :
+Le professeur vérifie le partage situé sur VM01 à l'adresse :
 
 ```text
-SharedResources
+\\10.7.237.206\SharedResources
 ```
 
-Vérification avec PowerShell :
+Le dossier a été créé sur VM01 avec PowerShell.
+
+### Création du dossier
+
+```powershell
+New-Item -Path "C:\SharedResources" -ItemType Directory -Force
+```
+
+### Création du partage SMB
+
+```powershell
+New-SmbShare -Name "SharedResources" -Path "C:\SharedResources" -ReadAccess "Authenticated Users" -FullAccess "Administrators"
+```
+
+### Vérification
 
 ```powershell
 Get-SmbShare -Name SharedResources
+Get-SmbShareAccess -Name SharedResources
+Test-Path "C:\SharedResources"
 ```
 
-Résultat :
+Résultats obtenus :
 
 ```text
 Name            Path
@@ -144,35 +222,100 @@ Name            Path
 SharedResources C:\SharedResources
 ```
 
-### Preuve
+Les autorisations SMB configurées sont :
+
+| Groupe | Autorisation |
+|---|---|
+| Administrators | Full |
+| Authenticated Users | Read |
+
+Le partage existe et son état est Online.
+
+### PHOTO 2 — CRÉATION DU PARTAGE SMB
 
 <img width="1076" height="1006" alt="2" src="https://github.com/user-attachments/assets/f052de95-aa29-4695-a432-3ff32602a0a3" />
 
 ---
 
-## 4. Création de la GPO MapSharedFolder
+## 5. Vérification de l'accès SMB depuis CLIENT01
 
-Une stratégie de groupe nommée `MapSharedFolder` a été créée avec PowerShell.
+J'ai vérifié la communication entre CLIENT01 et VM01.
 
-```powershell
-New-GPO -Name "MapSharedFolder"
-```
-
-La GPO a été liée à l'OU `Students` :
+### Test du port SMB
 
 ```powershell
-New-GPLink `
-    -Name "MapSharedFolder" `
-    -Target "OU=Students,DC=DC300151722,DC=local"
-```
-
-La présence de la GPO a été vérifiée avec :
-
-```powershell
-Get-GPO -Name "MapSharedFolder"
+Test-NetConnection 10.7.237.206 -Port 445
 ```
 
 Résultat :
+
+```text
+TcpTestSucceeded : True
+```
+
+Le port SMB 445 est accessible.
+
+### Premier test du partage
+
+```powershell
+Test-Path "\\10.7.237.206\SharedResources"
+```
+
+Le premier test a retourné False, indiquant que le partage n'était pas accessible avec l'authentification utilisée.
+
+### Connexion avec un compte local de VM01
+
+Pour vérifier l'accès, un compte local nommé LabShare a été utilisé.
+
+```powershell
+net use Z: \\10.7.237.206\SharedResources /user:VM01\LabShare *
+```
+
+Après saisie du mot de passe, la connexion a réussi.
+
+### Vérification du lecteur
+
+```powershell
+Get-PSDrive Z
+dir Z:\
+```
+
+Résultat :
+
+```text
+Name  Provider    Root
+----  --------    ----
+Z     FileSystem  \\10.7.237.206\SharedResources
+```
+
+Le dossier partagé est accessible depuis CLIENT01.
+
+### PHOTO 3 — ANCIENNE CONFIGURATION DU LECTEUR
+
+<img width="1012" height="955" alt="3" src="https://github.com/user-attachments/assets/9ee4cc76-9b56-47a8-91fd-bc522ba3889e" />
+
+### PHOTO 5 — PREMIÈRE CONNEXION SMB RÉUSSIE
+
+<img width="982" height="530" alt="Connexion SMB" src="https://github.com/user-attachments/assets/85e59775-5943-4cb9-8724-c90415f301c5" />
+
+---
+
+## 6. Création de la GPO MapSharedFolder
+
+Une stratégie de groupe nommée MapSharedFolder a été utilisée pour configurer le lecteur réseau Z:.
+
+### Vérification de la GPO
+
+Sur DC300151722 :
+
+```powershell
+Import-Module GroupPolicy
+Get-GPO -Name "MapSharedFolder"
+```
+
+La commande a confirmé que la GPO existait déjà.
+
+Résultats :
 
 ```text
 DisplayName : MapSharedFolder
@@ -180,303 +323,289 @@ DomainName  : DC300151722.local
 GpoStatus   : AllSettingsEnabled
 ```
 
-La liaison avec l'OU `Students` a été vérifiée avec :
+### Liaison à l'OU Students
+
+La GPO a été liée à l'OU Students avec PowerShell :
 
 ```powershell
-Get-GPInheritance `
-    -Target "OU=Students,DC=DC300151722,DC=local"
+New-GPLink -Name "MapSharedFolder" -Target "OU=Students,OU=OU300151722,DC=DC300151722,DC=local"
 ```
 
-Le résultat confirme :
+### Vérification
+
+```powershell
+Get-GPInheritance -Target "OU=Students,OU=OU300151722,DC=DC300151722,DC=local"
+```
+
+Résultat obtenu :
 
 ```text
+Name     : students
 GpoLinks : {MapSharedFolder}
 ```
 
----
-
-## 5. Création du lecteur réseau Z:
-
-Un script de connexion a été créé dans :
-
-```text
-C:\Scripts\MapDrive-Z.bat
-```
-
-Son contenu est :
-
-```bat
-net use Z: \\SRV300151722\SharedResources /persistent:no
-```
-
-Le contenu du fichier a été vérifié avec :
-
-```powershell
-Get-Content C:\Scripts\MapDrive-Z.bat
-```
-
-Le lecteur `Z:` permet aux utilisateurs concernés d'accéder au partage :
-
-```text
-\\SRV300151722\SharedResources
-```
-
-### Preuve
-
-<img width="1012" height="955" alt="3" src="https://github.com/user-attachments/assets/9ee4cc76-9b56-47a8-91fd-bc522ba3889e" />
+La stratégie est liée à l'OU Students et la liaison est activée.
 
 ---
 
+## 7. Configuration du lecteur Z: dans Drive Maps
 
-### Vérification du lecteur réseau Z:
+La stratégie MapSharedFolder a été configurée dans Group Policy Management Editor.
 
-J'ai configuré le partage SMB SharedResources sur le serveur VM01 (10.7.237.206).
+Chemin :
 
-Depuis CLIENT01, j'ai réussi à connecter le lecteur réseau Z: au partage à l'aide du compte local VM01\LabShare.
-
-Les commandes de vérification sont :
-
-```powershell
-Test-NetConnection 10.7.237.206 -Port 445
-net use Z: \\10.7.237.206\SharedResources /user:VM01\LabShare *
-Get-PSDrive Z
-dir Z:\
+```text
+User Configuration
+└── Preferences
+    └── Windows Settings
+        └── Drive Maps
+            └── Z:
 ```
 
-**Résultat :** le lecteur Z: est connecté et le dossier partagé est accessible.
+### Paramètres configurés
 
-<img width="982" height="530" alt="Screenshot 2026-11-27 133441" src="https://github.com/user-attachments/assets/85e59775-5943-4cb9-8724-c90415f301c5" />
+| Paramètre | Valeur |
+|---|---|
+| Action | Update |
+| Location | \\10.7.237.206\SharedResources |
+| Reconnect | Activé |
+| Label as | SharedResources |
+| Drive Letter | Z: |
+| Connect as | Non renseigné |
 
+### PHOTO 8 — CONFIGURATION DE LA GPO DRIVE MAPS
 
-## 6. Activation de Remote Desktop
+<img width="663" height="566" alt="PHOTO 8 - Configuration Drive Maps" src="https://github.com/user-attachments/assets/b042b52c-6e31-4f76-be86-eeee2ad26478" />
 
-Remote Desktop a été activé sur le serveur avec PowerShell :
+La capture montre la configuration du lecteur réseau Z: dans la GPO MapSharedFolder.
 
-```powershell
-Set-ItemProperty `
-    -Path "HKLM:\System\CurrentControlSet\Control\Terminal Server" `
-    -Name "fDenyTSConnections" `
-    -Value 0
+---
+
+## 8. Application de la GPO sur CLIENT01
+
+Après la configuration, j'ai ouvert une session sur CLIENT01 avec :
+
+```text
+DC151722\Etudiant1
 ```
 
-La configuration a ensuite été vérifiée :
+### Actualisation des stratégies
 
 ```powershell
-Get-ItemProperty `
-    -Path "HKLM:\System\CurrentControlSet\Control\Terminal Server" `
-    -Name "fDenyTSConnections"
+gpupdate /force
 ```
 
 Résultat :
+
+```text
+Computer Policy update has completed successfully.
+User Policy update has completed successfully.
+```
+
+### Vérification des stratégies appliquées
+
+```powershell
+gpresult /r
+```
+
+Dans la section Applied Group Policy Objects, la stratégie suivante apparaît :
+
+```text
+MapSharedFolder
+```
+
+Cela confirme que la GPO est appliquée à l'utilisateur Etudiant1.
+
+### PHOTO 10 — VÉRIFICATION DE GPO MAPSHAREDFOLDER
+
+\\\\\\\\\ PHOTO 10 — GPO MAPSHAREDFOLDER APPLIQUÉE /////////
+
+---
+
+## 9. Vérification finale du lecteur réseau Z:
+
+Après une nouvelle ouverture de session avec Etudiant1 sur CLIENT01, les commandes suivantes ont été exécutées :
+
+```powershell
+whoami
+hostname
+net use
+Get-PSDrive Z
+```
+
+Résultats :
+
+```text
+Utilisateur : dc151722\etudiant1
+Machine     : CLIENT01
+
+Status  Local  Remote
+------  -----  -------------------------------
+OK      Z:     \\10.7.237.206\SharedResources
+```
+
+La commande Get-PSDrive Z confirme également :
+
+```text
+Z:  FileSystem  \\10.7.237.206\SharedResources
+```
+
+Le lecteur réseau Z: est accessible après reconnexion avec Etudiant1.
+
+Une connexion manuelle avec les identifiants locaux VM01\LabShare avait cependant été réalisée auparavant. Il reste à confirmer le fonctionnement sur une session sans identifiants SMB préalablement enregistrés pour valider entièrement l'authentification automatique.
+
+### PHOTO 9 — VÉRIFICATION DU LECTEUR Z SUR CLIENT01
+
+<img width="1005" height="558" alt="PHOTO 9 - Vérification du lecteur Z" src="https://github.com/user-attachments/assets/55f08bae-d2f8-4cbc-8e72-2b77974c3b69" />
+
+---
+
+## 10. Configuration de Remote Desktop (RDP)
+
+Remote Desktop permet de se connecter à une machine à distance.
+
+### Activation de RDP
+
+```powershell
+Set-ItemProperty -Path "HKLM:\System\CurrentControlSet\Control\Terminal Server" -Name "fDenyTSConnections" -Value 0
+```
+
+### Vérification
+
+```powershell
+Get-ItemProperty -Path "HKLM:\System\CurrentControlSet\Control\Terminal Server" -Name "fDenyTSConnections"
+```
+
+Résultat attendu lorsque RDP est activé :
 
 ```text
 fDenyTSConnections : 0
 ```
 
-La valeur `0` confirme que Remote Desktop est activé.
-
----
-
-## 7. Activation des règles du pare-feu RDP
-
-Les règles Windows Firewall pour Remote Desktop ont été activées avec :
+### Activation du pare-feu RDP
 
 ```powershell
 Enable-NetFirewallRule -DisplayGroup "Remote Desktop"
 ```
 
-Puis vérifiées avec :
+### Vérification
 
 ```powershell
-Get-NetFirewallRule -DisplayGroup "Remote Desktop" |
-    Select-Object DisplayName, Enabled
+Get-NetFirewallRule -DisplayGroup "Remote Desktop" | Select-Object DisplayName, Enabled
+```
+
+### Autorisation de Etudiant1 sur CLIENT01
+
+Sur CLIENT01, le compte Etudiant1 a été ajouté au groupe Remote Desktop Users.
+
+```powershell
+Add-LocalGroupMember -Group "Remote Desktop Users" -Member "DC151722\Etudiant1"
+```
+
+Vérification :
+
+```powershell
+Get-LocalGroupMember -Group "Remote Desktop Users"
 ```
 
 Résultat :
 
 ```text
-Remote Desktop - Shadow (TCP-In)      True
-Remote Desktop - User Mode (TCP-In)   True
-Remote Desktop - User Mode (UDP-In)   True
+DC151722\Etudiant1
 ```
 
-Les règles nécessaires à RDP sont donc bien actives.
-
----
-
-## 8. Groupe Remote Desktop Users
-
-Comme le serveur est un contrôleur de domaine, le groupe intégré Remote Desktop Users a été identifié avec son SID :
+Le service Remote Desktop Services a été vérifié :
 
 ```powershell
-Get-ADGroup -Identity "S-1-5-32-555"
+Get-Service TermService
 ```
 
 Résultat :
 
 ```text
-Name           : Remote Desktop Users
-SamAccountName : Remote Desktop Users
-SID            : S-1-5-32-555
-GroupScope     : DomainLocal
+Status  Name
+------- -----------
+Running TermService
 ```
 
-Le groupe Active Directory `Students` peut être ajouté à ce groupe avec :
+L'utilisateur Etudiant1 a ensuite réussi à ouvrir une session sur CLIENT01.
 
-```powershell
-Add-ADGroupMember `
-    -Identity "S-1-5-32-555" `
-    -Members "Students"
-```
+Le test RDP demandé par le professeur vers VM01 (10.7.237.206) doit être validé séparément.
 
-La vérification s'effectue avec :
-
-```powershell
-Get-ADGroupMember -Identity "S-1-5-32-555"
-```
-
-### Preuve
+### PHOTO 4 — CONFIGURATION RDP
 
 <img width="1037" height="972" alt="4" src="https://github.com/user-attachments/assets/9a2332f9-3589-482e-a84f-c2eaeedb80b3" />
 
-
-
-### Configuration de la GPO Drive Maps
-
-La GPO MapSharedFolder a été configurée avec les paramètres suivants :
-
-- Action : Update
-- Location : \\10.7.237.206\SharedResources
-- Drive Letter : Z:
-- Label : SharedResources
-- Reconnect : activé
-
-<img width="663" height="566" alt="8" src="https://github.com/user-attachments/assets/b042b52c-6e31-4f76-be86-eeee2ad26478" />
-
-### Vérification sur CLIENT01
-
-Après reconnexion avec le compte DC151722\Etudiant1, les commandes `net use` et `Get-PSDrive Z` confirment que le lecteur Z: est connecté au partage réseau.
-
-<img width="1005" height="558" alt="9" src="https://github.com/user-attachments/assets/55f08bae-d2f8-4cbc-8e72-2b77974c3b69" />
-
-
 ---
 
-## Scripts PowerShell
+## 11. Scripts PowerShell
 
-Deux scripts principaux ont été utilisés pendant le laboratoire.
+Deux scripts sont présents dans le dépôt GitHub.
 
 ### utilisateurs1.ps1
 
-Ce script permet de :
+Ce script documente :
 
-- créer le dossier `C:\SharedResources` ;
-- créer le groupe Active Directory `Students` ;
-- créer les utilisateurs `Etudiant1` et `Etudiant2` ;
-- ajouter les utilisateurs au groupe ;
-- créer le partage SMB.
+- La création des utilisateurs.
+- La création du groupe Students.
+- L'ajout des utilisateurs au groupe.
+- La création d'un dossier partagé.
+- La configuration d'un partage SMB.
 
-```powershell
-$SharedFolder = "C:\SharedResources"
-
-New-Item `
-    -Path $SharedFolder `
-    -ItemType Directory `
-    -Force
-
-$GroupName = "Students"
-
-New-ADGroup `
-    -Name $GroupName `
-    -GroupScope Global `
-    -Description "Users allowed RDP and shared folder access"
-
-$Users = @("Etudiant1","Etudiant2")
-
-foreach ($user in $Users) {
-
-    New-ADUser `
-        -Name $user `
-        -SamAccountName $user `
-        -AccountPassword (ConvertTo-SecureString "Pass123!" -AsPlainText -Force) `
-        -Enabled $true `
-        -Path "OU=Students,DC=DC300151722,DC=local"
-
-    Add-ADGroupMember `
-        -Identity $GroupName `
-        -Members $user
-}
-
-New-SmbShare `
-    -Name "SharedResources" `
-    -Path $SharedFolder `
-    -FullAccess $GroupName
-```
-
----
+[Consulter utilisateurs1.ps1](utilisateurs1.ps1)
 
 ### utilisateurs2.ps1
 
-Ce script permet de créer la GPO `MapSharedFolder`, de la lier à l'OU `Students` et de préparer le lecteur réseau `Z:`.
+Ce script documente :
 
-```powershell
-$GPOName = "MapSharedFolder"
+- La création de la GPO MapSharedFolder.
+- La liaison avec une OU.
+- La préparation d'un script pour le lecteur Z:.
 
-New-GPO -Name $GPOName
+[Consulter utilisateurs2.ps1](utilisateurs2.ps1)
 
-$OU = "OU=Students,DC=DC300151722,DC=local"
-
-New-GPLink `
-    -Name $GPOName `
-    -Target $OU
-
-$DriveLetter = "Z:"
-$SharePath = "\\SRV300151722\SharedResources"
-
-$ScriptFolder = "C:\Scripts"
-
-if (-not (Test-Path $ScriptFolder)) {
-    New-Item `
-        -ItemType Directory `
-        -Path $ScriptFolder
-}
-
-$ScriptPath = "$ScriptFolder\MapDrive-Z.bat"
-
-$scriptContent = "net use Z: $SharePath /persistent:no"
-
-Set-Content `
-    -Path $ScriptPath `
-    -Value $scriptContent
-```
+Les scripts initiaux utilisaient certains anciens chemins, notamment SRV300151722 et une OU Students directement sous le domaine. La configuration actuelle vérifiée est celle décrite dans ce README. Les anciens scripts doivent être adaptés avant toute nouvelle exécution.
 
 ---
 
-## Résultat
-
-À la fin du laboratoire, les éléments suivants ont été configurés :
+## 12. Résultats du laboratoire
 
 | Élément | Résultat |
 |---|---|
-| Domaine | `DC300151722.local` |
-| OU | `Students` |
-| Groupe AD | `Students` |
-| Utilisateur 1 | `Etudiant1` |
-| Utilisateur 2 | `Etudiant2` |
-| Dossier partagé | `C:\SharedResources` |
-| Partage SMB | `SharedResources` |
-| GPO | `MapSharedFolder` |
-| Lecteur réseau | `Z:` |
-| Remote Desktop | Activé |
-| Pare-feu RDP | Activé |
-| Groupe RDP | `Remote Desktop Users` |
+| Domaine Active Directory | Vérifié |
+| Contrôleur DC300151722 | Fonctionnel |
+| Machine CLIENT01 | Fonctionnelle |
+| OU Students | Vérifiée |
+| Compte Etudiant1 | Créé et activé |
+| Connexion Etudiant1 | Réussie |
+| Partage SMB SharedResources | Créé |
+| Connexion SMB port 445 | Réussie |
+| Lecteur Z: | Accessible |
+| GPO MapSharedFolder | Créée et liée |
+| GPO appliquée à Etudiant1 | Confirmée |
+| Lecteur Z: après reconnexion | Présent, statut OK |
+| Remote Desktop sur CLIENT01 | Configuré |
+| Accès RDP à VM01 par le professeur | À confirmer |
 
 ---
 
 ## Conclusion
 
-Ce laboratoire a permis de gérer plusieurs objets Active Directory à l'aide de PowerShell.
+Ce laboratoire m'a permis de mieux comprendre l'administration des objets Active Directory et des ressources réseau sous Windows Server 2022.
 
-Nous avons créé une unité d'organisation, un groupe et des utilisateurs Active Directory, configuré un partage SMB, créé une GPO pour préparer le mappage d'un lecteur réseau et activé l'accès Remote Desktop.
+J'ai pu :
 
-Ce laboratoire permet de mieux comprendre la relation entre **Active Directory, les groupes, les utilisateurs, les GPO, les partages réseau et RDP** dans un environnement Windows Server 2022.
+- Vérifier le domaine Active Directory.
+- Utiliser les unités d'organisation.
+- Vérifier les utilisateurs et les groupes.
+- Configurer un partage SMB sur VM01.
+- Tester l'accès au partage depuis CLIENT01.
+- Créer et lier une stratégie de groupe.
+- Configurer le lecteur Z: avec Drive Maps.
+- Vérifier l'application de la GPO avec gpresult.
+- Vérifier l'accès au lecteur réseau après reconnexion.
+- Configurer les autorisations RDP sur CLIENT01.
+
+**Résultat final :** le domaine DC300151722.local fonctionne, la GPO MapSharedFolder est appliquée à Etudiant1, et le lecteur Z: est accessible depuis CLIENT01.
+
+La vérification de l'accès RDP au serveur principal VM01 reste à compléter selon les exigences du professeur.
