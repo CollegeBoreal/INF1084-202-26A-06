@@ -347,6 +347,8 @@ secedit /import /cfg C:\secpol.cfg /db C:\secpol.sdb /overwrite
 
 💡 Le mot de passe de `Etudiant1` est `Pass123!`
 
+<image src=images/Objects_Error.png width=50% height=50% > </image>
+
 ---
 
 💡 **Avantages pédagogiques** :
