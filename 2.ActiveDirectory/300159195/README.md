@@ -91,7 +91,7 @@ Le résultat confirme que :
 - le nom complet est `Touadjni Islem` ;
 - le compte est activé avec `Enabled = True`.
 
-![Création et vérification de l'utilisateur local](images/02_creation_utilisateur.jpg)
+<img width="1330" height="719" alt="WhatsApp Image 2026-11-30 at 9 39 50 AM" src="https://github.com/user-attachments/assets/54c24e35-8589-4360-83c6-40ac2ff354e4" />
 
 Cette capture constitue la preuve de la création et de l’activation du compte local.
 
@@ -130,7 +130,7 @@ User    TEMPLATE_VM\\300159195    Local
 
 Cela confirme que l’utilisateur local `300159195` a bien été ajouté au groupe des administrateurs.
 
-![Vérification du groupe Administrateurs](images/03_groupe_administrateurs.jpg)
+<img width="1190" height="288" alt="WhatsApp Image 2026-11-30 at 9 44 43 AM" src="https://github.com/user-attachments/assets/95f0a02e-07bb-4661-8d36-6d3b70aff582" />
 
 ---
 
