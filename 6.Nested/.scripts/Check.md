@@ -1,4 +1,4 @@
-﻿# Precision au 30-11-2026 17:36
+﻿# Precision au 30-11-2026 17:47
 
 | Table des matieres            | Description                                             |
 |-------------------------------|---------------------------------------------------------|
@@ -7,16 +7,16 @@
 
 ## Legende
 
-## VÃ©rification de l'infrastructure Hyperâ€‘V
+## Verification de l'infrastructure HyperV
 
 | Symbole | Signification |
 |----------|-------------|
 | :white_check_mark: | Conforme |
 | :x: | Non conforme |
 | :no_entry: | Connexion impossible |
-| :tada: | Tous les critÃ¨res validÃ©s |
+| :tada: | Tous les criteres valides |
 
-| # | Ã‰tudiant | Serveur | DC | CLIENT01 | LABNAT | PrÃ©fixe NAT | RÃ©sultat |
+| # | Etudiant | Serveur | DC | CLIENT01 | LABNAT | Prefixe NAT | Resultat |
 |---|----------|---------|----|----------|--------|-------------|----------|
 | 1 | 300147253 | 10.7.237.202 | :x: | :x: | :x: | N/A | :warning: |
 | 2 | 300147866 | 10.7.237.203 | :x: | :x: | :x: | N/A | :warning: |
