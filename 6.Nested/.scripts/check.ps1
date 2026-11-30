@@ -7,7 +7,7 @@
 #   ✅ Préfixe NAT
 # --------------------------------------
 
-:OutputEncoding = [System.Text.Encoding]::UTF8
+[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 $PSDefaultParameterValues['Set-Content:Encoding'] = 'utf8'
 
 # --------------------------------------
@@ -45,7 +45,16 @@ $timestamp = Get-Date -Format "dd-MM-yyyy HH:mm"
 
 $md = @()
 
-$md += "# Validation INF1084"
+# Préparer le Markdown
+$md = @()
+$md += "# Precision au $timestamp"
+$md += ""
+$md += "| Table des matieres            | Description                                             |"
+$md += "|-------------------------------|---------------------------------------------------------|"
+$md += "| :a: [Presence](#a-presence)   | L'etudiant.e a fait son travail    :white_check_mark:   |"
+$md += "| :b: [Precision](#b-precision) | L'etudiant.e a reussi son travail  :tada:               |"
+$md += ""
+$md += "## Legende"
 $md += ""
 $md += "## Vérification de l'infrastructure Hyper‑V"
 $md += ""

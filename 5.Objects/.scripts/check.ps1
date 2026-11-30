@@ -120,7 +120,7 @@ for ($i = 0; $i -lt $STUDENTS.Count; $i++) {
     # ------------------------------
     $md += "| $i | [$StudentID](../$StudentID/README.md) $url | \\\\$ServerIP\\SharedResources | $statusIcon | $($NETBIOS[$i]) | $rdpIcon |"
     
-    $Counter
+    $Counter++
 }
 
 # --------------------------------------
