@@ -62,6 +62,9 @@ $md += "|--------|-------------|-----------------------------|------------------
 # Boucle sur chaque étudiant
 # ------------------------------
 
+$SuccessCount = 0
+$Counter = 1
+
 for ($i = 0; $i -lt $STUDENTS.Count; $i++) {
 
     $parts = $STUDENTS[$i] -split '\|'
@@ -103,6 +106,7 @@ for ($i = 0; $i -lt $STUDENTS.Count; $i++) {
         New-PSDrive -Name $driveName -PSProvider FileSystem -Root $sharePath -Credential $CredsSMB -ErrorAction Stop | Out-Null
         if (Test-Path "$($driveName):\") { $statusIcon = ":white_check_mark:" }
         Remove-PSDrive -Name $driveName -ErrorAction SilentlyContinue
+        $SuccessCount++
     }
     catch {
         if ($_.Exception.Message -match "password is not correct|incorrect") { $statusIcon = ":no_entry:" }
@@ -118,6 +122,26 @@ for ($i = 0; $i -lt $STUDENTS.Count; $i++) {
     
     $Counter
 }
+
+# --------------------------------------
+# Résumé
+# --------------------------------------
+
+$TotalStudents = $Counter - 1
+
+if ($TotalStudents -gt 0) {
+
+    $Percentage = [math]::Round(
+        ($SuccessCount * 100) / $TotalStudents,
+        2
+    )
+}
+else {
+
+    $Percentage = 0
+}
+
+$md += "| :abacus: | `$\displaystyle\sum_{i=1}^{$TotalStudents} s_i$ = $SuccessCount :chart_with_upwards_trend: = $Percentage% | | | | | | | | |"
 
 # ------------------------------
 # Exporter le Markdown dans Check.md
