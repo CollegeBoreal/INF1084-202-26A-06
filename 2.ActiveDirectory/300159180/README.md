@@ -19,3 +19,6 @@ Get-LocalUser -Name "300159180"
 Get-LocalGroupMember -Group "Administrators"
 
 L'utilisateur 300159180 doit apparaître dans la liste des membres du groupe Administrators.
+
+<img width="1086" height="1448" alt="Création et vérification d’un administrateur local" src="https://github.com/user-attachments/assets/6fc0cf0d-fcde-43a7-b3a9-3e3bff7a332a" />
+
