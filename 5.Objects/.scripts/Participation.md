@@ -17,20 +17,12 @@
 | Signe              | Signification                               |
 |--------------------|----------------------------------------------|
 | :x:                | Rien dans README.md                        |
-| :3rd_place_medal:  | Fichiers services:hash:.ps1 présents       |
-| :2nd_place_medal:  | Fichiers services:hash:.ps1 Exécutés.      |
-| :1st_place_medal:  | Répertoire et fichier C:\Logs présents.    |
-| :trophy:           | README.md impeccable      
+| :3rd_place_medal:  | Etudiant1/Pass123! Créé                    |
+| :2nd_place_medal:  | \\:link: IP \SharedResources Créé            |
+| :1st_place_medal:  | \\:link: IP \SharedResources Accessible      |
+| :trophy:           | README.md impeccable                       |
 
-}
-
-function Write-LabHeader {
-    param(
-        [hashtable]System.Collections.Hashtable = @{}
-    )
-
-    Write-Output "
-    Write-Output 
+## :a: Présence
 
 |:hash:| Boréal :id: | :bookmark_tabs: | :framed_picture: | :100: | :speech_balloon: | :link: IP |
 |------|-------------|----|---|----|----|---|
@@ -49,7 +41,7 @@ function Write-LabHeader {
 | 13 | [300157307](../300157307/README.md) :point_right: [<image src='https://avatars0.githubusercontent.com/u/261494517?s=460&v=4' width=20 height=20></image>](https://github.com/amaradjida7-hub) | :x: | :x: | :x: | 1️⃣ Rien à corriger | :wavy_dash: 10.7.237.214  |
 | 14 | [300157423](../300157423/README.md) :point_right: [<image src='https://avatars0.githubusercontent.com/u/261497291?s=460&v=4' width=20 height=20></image>](https://github.com/gaya-994) | :1st_place_medal: | :heavy_check_mark: | 🥈 | 1️⃣ Pas d'accés au lecteur partagé. Le lien est invalide. | :wavy_dash: 10.7.237.215  |
 | 15 | [300157606](../300157606/README.md) :point_right: [<image src='https://avatars0.githubusercontent.com/u/261497731?s=460&v=4' width=20 height=20></image>](https://github.com/ouahiba1994) | :x: | :heavy_check_mark: | :x: | 1️⃣ Rien à corriger | :wavy_dash: 10.7.237.216  |
-| 16 | [300157727](../300157727/README.md) :point_right: [<image src='https://avatars0.githubusercontent.com/u/262933367?s=460&v=4' width=20 height=20></image>](https://github.com/rayan23082001) | :1st_place_medal: | :heavy_check_mark: | :x: | 1️⃣ Rien à corriger | :wavy_dash: 10.7.237.217  |
+| 16 | [300157727](../300157727/README.md) :point_right: [<image src='https://avatars0.githubusercontent.com/u/262933367?s=460&v=4' width=20 height=20></image>](https://github.com/rayan23082001) | :1st_place_medal: | :heavy_check_mark: | 🏆 | 1️⃣ Bien | :wavy_dash: 10.7.237.217  |
 | 17 | [300157733](../300157733/README.md) :point_right: [<image src='https://avatars0.githubusercontent.com/u/261491303?s=460&v=4' width=20 height=20></image>](https://github.com/albachiralmouhamad) | :1st_place_medal: | :heavy_check_mark: | 🏆 | 1️⃣ Bien | :wavy_dash: 10.7.237.218  |
 | 18 | [300158085](../300158085/README.md) :point_right: [<image src='https://avatars0.githubusercontent.com/u/258312358?s=460&v=4' width=20 height=20></image>](https://github.com/kevinmayele-ai) | :1st_place_medal: | :heavy_check_mark: | 🏆 | 1️⃣ Bien | :wavy_dash: 10.7.237.219  |
 | 19 | [300159180](../300159180/README.md) :point_right: [<image src='https://avatars0.githubusercontent.com/u/261489848?s=460&v=4' width=20 height=20></image>](https://github.com/abdenourzourane-cpu) | :x: | :x: | :x: | 1️⃣ Rien à corriger | :wavy_dash: 10.7.237.220  |
@@ -64,5 +56,5 @@ function Write-LabHeader {
 | 28 | [300160424](../300160424/README.md) :point_right: [<image src='https://avatars0.githubusercontent.com/u/261502136?s=460&v=4' width=20 height=20></image>](https://github.com/youcef-1994) | :1st_place_medal: | :heavy_check_mark: | :x: | 1️⃣ Rien à corriger | :wavy_dash: 10.7.237.229  |
 | 29 | [300160504](../300160504/README.md) :point_right: [<image src='https://avatars0.githubusercontent.com/u/261492337?s=460&v=4' width=20 height=20></image>](https://github.com/Mmounir07) | :1st_place_medal: | :heavy_check_mark: | :x: | 1️⃣ Rien à corriger | :wavy_dash: 10.7.237.230  |
 | 30 | [300160733](../300160733/README.md) :point_right: [<image src='https://avatars0.githubusercontent.com/u/261489188?s=460&v=4' width=20 height=20></image>](https://github.com/belhadiyanis200-a11y) | :1st_place_medal: | :heavy_check_mark: | 🥈 | 1️⃣ Pas d'accés au lecteur partagé. Le lien est invalide. | :wavy_dash: 10.7.237.231  |
-| 31 | [300160862](../300160862/README.md) :point_right: [<image src='https://avatars0.githubusercontent.com/u/261494322?s=460&v=4' width=20 height=20></image>](https://github.com/cherifyamna) | :x: | :heavy_check_mark: | :x: | 1️⃣ Rien à corriger | :wavy_dash: 10.7.237.232  |
+| 31 | [300160862](../300160862/README.md) :point_right: [<image src='https://avatars0.githubusercontent.com/u/261494322?s=460&v=4' width=20 height=20></image>](https://github.com/cherifyamna) | :x: | :heavy_check_mark: | 🥇 | 1️⃣ Bien - Où est la documentation? | :wavy_dash: 10.7.237.232  |
 | :abacus: | \$\displaystyle\sum_{i=1}^{31} s_i\$ = 22 :chart_with_upwards_trend: 70.97% |
