@@ -343,6 +343,8 @@ secedit /import /cfg C:\secpol.cfg /db C:\secpol.sdb /overwrite
    * L’utilisateur peut se connecter en **RDP**
 3. Essaye un utilisateur hors du groupe → il ne doit **pas** avoir accès.
 
+<image src=images/SMB_connect.png width=50% height=50% > </image>
+
 ---
 
 💡 **Avantages pédagogiques** :
