@@ -172,7 +172,7 @@ La plage distribue les adresses de 172.16.27.100 à 172.16.27.200.
 
 **Résultat :** 
 
-![alt images](
+![alt images](https://github.com/CollegeBoreal/INF1084-202-26A-06/blob/1d24bbd48cd670c9dd4dffa17d85f7f8a2a64a30/7.DNS/300160006/images/Screenshot%202026-12-01%20115622.png)
 
 
 ## Exercice 8 : Configurer les options DHCP
