@@ -96,18 +96,12 @@ Clear-DnsClientCache
 Get-DnsClientServerAddress -InterfaceAlias "Ethernet" -AddressFamily IPv4
 ```
 
-![alt](images/casser-dns-config.png)
-
 J'ai ensuite testé la résolution et la localisation du contrôleur de domaine.
 
 ```powershell
 Resolve-DnsName DC300160006.local
 nltest /dsgetdc:DC300160006.local
 ```
-
-**Résultat :** (à compléter avec les messages d'erreur obtenus)
-
-![alt](images/casser-dns-erreurs.png)
 
 **Pourquoi la recherche échoue-t-elle ?**
 Le client interroge un serveur DNS qui n'a pas la zone du domaine. Il ne peut donc pas trouver l'adresse du contrôleur de domaine ni les enregistrements SRV.
@@ -129,11 +123,10 @@ Resolve-DnsName DC300160006.local
 nltest /dsgetdc:DC300160006.local
 ```
 
-**Résultat :** (à compléter : la résolution et nltest fonctionnent de nouveau)
+**Résultat :** 
 
-![alt](images/reparer-dns.png)
+![alt images](https://github.com/CollegeBoreal/INF1084-202-26A-06/blob/764173cf22e2e0166d8c4497192fbe548f2dc8a2/7.DNS/300160006/images/Screenshot%202026-12-01%20114033.png)![alt images](https://github.com/CollegeBoreal/INF1084-202-26A-06/blob/3941e66d90f2e36c2243a338e2f547b32a964725/7.DNS/300160006/images/Screenshot%202026-12-01%20114040.png)
 
----
 
 # Partie 2 : DHCP
 
