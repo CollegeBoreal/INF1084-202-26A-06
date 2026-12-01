@@ -89,6 +89,9 @@ Le script crée le dossier `C:\Logs` s'il n'existe pas, puis exporte les 50 év�
 **Résultat observé :** le fichier `ADLogs.csv` a été créé et sa présence a été vérifiée avec `Get-ChildItem`.
 
 ![Capture 4 — Exportation et vérification du fichier CSV]
+<img width="956" height="834" alt="4" src="https://github.com/user-attachments/assets/6efb90ab-62ce-48e5-8841-0d7a2331955f" />
+
+
 
 
 ### 4. Arrêter et redémarrer DFSR — `services4.ps1`
