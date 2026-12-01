@@ -14,16 +14,26 @@ Le but de ce laboratoire est de mettre en place une infrastructure indépendante
 
 2. Plan d’adressage
 Élément	Configuration
-Serveur parent	SRV300160424 (SRV28)
-IP du serveur parent	10.7.237.229
-Commutateur interne	LAB
-Réseau privé	172.16.28.0/24
-Passerelle NAT	172.16.28.1
-Contrôleur de domaine	DC300160424 — 172.16.28.10
-Domaine AD DS	DC300160424.local
-Nom NetBIOS	AD300160424
-Client	CLIENT01 — 172.16.28.20
-DNS du DC et du client	172.16.28.10
+Serveur parent
+	SRV300160424 (SRV28)
+IP du serveur parent
+	10.7.237.229
+Commutateur interne
+	LAB
+Réseau privé
+	172.16.28.0/24
+Passerelle NAT
+	172.16.28.1
+Contrôleur de domaine
+    DC300160424 — 172.16.28.10
+Domaine AD DS
+	DC300160424.local
+Nom NetBIOS
+   AD300160424
+Client
+   CLIENT01 — 172.16.28.20
+DNS du DC et du client
+    172.16.28.10
 
 Les adresses de l’exemple du professeur ont été adaptées au réseau 28.
 
@@ -127,6 +137,6 @@ Get-ComputerInfo | Select-Object CsName,CsDomain,CsPartOfDomain
 Figure 11 — CLIENT01 appartient au domaine (CsPartOfDomain : True).
 
 10. Conclusion
-11. 
+
 Dans ce laboratoire, j’ai configuré un réseau privé Hyper-V, installé Active Directory et créé les unités d’organisation demandées. J’ai ensuite configuré CLIENT01 et joint le domaine. Les vérifications montrent que le client communique avec le contrôleur de domaine et appartient au domaine DC300160424.local.
 
