@@ -228,14 +228,14 @@ Comme `Etudiant1` est membre de `Students`, et que `Students` a été ajouté à
 | Pare-feu RDP | TCP-In et UDP-In activés | Vérifié |
 | Groupe Remote Desktop Users | `Students` ajouté | Vérifié |
 | Droit `SeRemoteInteractiveLogonRight` | Administrateurs et Remote Desktop Users | Vérifié |
-| Connexion RDP avec Etudiant1 | Échec |
+| Connexion RDP avec Etudiant1 | Échec |refuser|
 | Refus RDP avec un compte  Students |
 
 ## 8. Conclusion
 
 Ce laboratoire a permis de créer et de vérifier un partage SMB, de gérer les utilisateurs et le groupe Active Directory `Students`, de configurer une GPO pour le lecteur réseau `Z:` et de préparer les autorisations du Bureau à distance avec PowerShell.
 
-Le test d'accès SMB avec Etudiant1 a réussi. La GPO et ses paramètres ont été vérifiés dans Active Directory et SYSVOL. Les règles du pare-feu RDP, l'appartenance au groupe `Remote Desktop Users` et le droit de connexion RDP ont également été vérifiés.
+Le test d'accès SMB avec Etudiant1 a refuser. La GPO et ses paramètres ont été vérifiés dans Active Directory et SYSVOL. Les règles du pare-feu RDP, l'appartenance au groupe `Remote Desktop Users` et le droit de connexion RDP ont également été vérifiés.
 
 La tentative RDP avec Etudiant1 a toutefois échoué 
 ---
