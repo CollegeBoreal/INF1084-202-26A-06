@@ -1,153 +1,88 @@
-Rapport de laboratoire 6 - Architecture simplifiée Hyper‑V et Active Directory
+Rapport de laboratoire 6 - NESTED
 
 Nom : Mouhamad Al Bachir Konate
  Cours : INF1084
- Laboratoire : 6.Nested - Architecture simplifiée (1 étudiant = 1 forêt = 1 sous-réseau)
 
 Objectif
 
-L'objectif de ce laboratoire était de créer une infrastructure Active Directory isolée à l'aide d'Hyper‑V comprenant :
+L'objectif de ce laboratoire était de mettre en place une infrastructure Active Directory dans un environnement Hyper‑V comprenant un contrôleur de domaine, un client Windows et un réseau privé.
 
-un réseau privé NAT;
-un contrôleur de domaine Active Directory;
-un client Windows;
-un domaine Active Directory fonctionnel;
-un utilisateur du domaine capable de se connecter au client.
-Configuration du serveur hôte
-Serveur parent
-Élément	Valeur
-Nom du serveur	SRV300157733
-Adresse IP	10.7.237.218
-Hyper‑V	Activé
-Configuration du réseau privé
-NAT Hyper‑V
-Élément	Valeur
-Réseau privé	172.16.18.0/24
-Passerelle NAT	172.16.18.1
-Nom NAT	LABNAT
-
-Commandes utilisées :
-
-PowerShell
-New-NetIPAddress -IPAddress 172.16.18.1 -PrefixLength 24 -InterfaceAlias "vEthernet (Internal)"
-PowerShell
-New-NetNat -Name LABNAT -InternalIPInterfaceAddressPrefix 172.16.18.0/24
-Création des machines virtuelles
+Configuration réalisée
+Réseau privé
+Réseau : 172.16.17.0/24
+Passerelle : 172.16.17.1
+NAT : LABNAT
 Contrôleur de domaine
-Paramètre	Valeur
-Nom	DC300157733
-Mémoire	4 Go
-Disque	60 Go
+Nom : DC300157733
+Domaine : DC300157733.local
+Nom NetBIOS : DC300157
+Adresse IP : 172.16.17.10
+DNS : 172.16.17.10
 Client
-Paramètre	Valeur
-Nom	CLIENT01
-Mémoire	4 Go
-Disque	60 Go
-Configuration du contrôleur de domaine
-Paramètres réseau
-Paramètre	Valeur
-Adresse IP	172.16.18.10
-Masque	255.255.255.0
-Passerelle	172.16.18.1
-DNS	172.16.18.10
-Installation Active Directory
+Nom : CLIENT01
+Adresse IP : 172.16.17.20
+Passerelle : 172.16.17.1
+DNS : 172.16.17.10
+Installation d'Active Directory
 
-Installation du rôle Active Directory :
+Le rôle Active Directory Domain Services a été installé et une nouvelle forêt a été créée.
 
 PowerShell
 Install-WindowsFeature AD-Domain-Services -IncludeManagementTools
+PowerShell
+Install-ADDSForest -DomainName "DC300157733.local" -DomainNetbiosName "DC300157"
+Structure Active Directory
 
-Création de la forêt :
+Une unité d'organisation principale a été créée :
+
+Plain Text
+OU300157733
+
+Les sous-unités suivantes ont été ajoutées :
+
+Students
+Groups
+Workstations
+Servers
+Ajout du client au domaine
+
+Le poste CLIENT01 a été joint au domaine avec la commande suivante :
 
 PowerShell
-Install-ADDSForest -DomainName DC300157733.local
-Vérification du domaine
+Add-Computer -DomainName DC300157733.local -Credential DC300157\Administrator -Restart
 
-Commande :
+Le client a redémarré avec succès et a intégré le domaine.
+
+Vérification
+
+Les commandes suivantes ont confirmé le bon fonctionnement de l'infrastructure :
 
 PowerShell
 Get-ADDomain
+PowerShell
+Resolve-DnsName DC300157733.local
+PowerShell
+nltest /dsgetdc:DC300157733.local
+ 
 
 Résultat :
 
 Plain Text
-DC300157733.local
-
-Commande :
-
-PowerShell
-Get-ADForest
-
-Résultat :
-
-Plain Text
-RootDomain : DC300157733.local
-Configuration du client
-Paramètres réseau
-Paramètre	Valeur
-Nom	CLIENT01
-Adresse IP	172.16.18.20
-Masque	255.255.255.0
-Passerelle	172.16.18.1
-DNS	172.16.18.10
-Ajout du client au domaine
-
-Commande utilisée :
-
-PowerShell
-Add-Computer -DomainName DC300157733.local -Credential DC300157733LAB\Administrator -Restart
-
-Résultat :
-
-CLIENT01 a rejoint le domaine.
-Le redémarrage s'est effectué avec succès.
-Création d'un utilisateur Active Directory
-
-Création du compte utilisateur :
-
-PowerShell
-New-ADUser -Name "Mouhamad Konate" -SamAccountName mkonate -UserPrincipalName mkonate@DC300157733.local -AccountPassword (ConvertTo-SecureString "Pass123!" -AsPlainText -Force) -Enabled $true
-
-Informations du compte :
-
-Paramètre	Valeur
-Nom	Mouhamad Konate
-SamAccountName	mkonate
-UPN	mkonate@DC300157733.local
-État	Activé
+DC : \\DC300157733.local
+Adresse : \\172.16.17.10
+ 
 Test d'authentification
 
-Connexion réussie sur CLIENT01 avec :
+Une connexion a été effectuée sur CLIENT01 avec le compte administrateur du domaine.
 
 Plain Text
-Utilisateur : mkonate
-Mot de passe : Pass123!
+Utilisateur : DC300157\Administrator
 
-Vérification :
+La connexion a réussi, ce qui confirme que le client communique correctement avec Active Directory.
 
-PowerShell
-whoami
-
-Résultat :
-
-Plain Text
-dc300157733lab\mkonate
-
-Vérification du domaine :
-
-PowerShell
-systeminfo | findstr /I "Domain"
-
-Résultat :
-
-Plain Text
-Domain : DC300157733.local
 Conclusion
 
-Le laboratoire a été réalisé avec succès. Une forêt Active Directory, un domaine, un serveur DNS, un réseau NAT Hyper‑V, un contrôleur de domaine et un client membre du domaine ont été configurés. L'utilisateur Active Directory créé a pu s'authentifier correctement sur le poste client, démontrant le bon fonctionnement de l'infrastructure Active Directory.
-
-
-
+Le laboratoire a été réalisé avec succès. Un contrôleur de domaine Active Directory, un serveur DNS, un réseau privé Hyper‑V et un client membre du domaine ont été configurés. Le domaine DC300157733.local fonctionne correctement et l'authentification avec le compte DC300157\Administrator a été validée sur CLIENT01.
 <img width="1536" height="2048" alt="image" src="https://github.com/user-attachments/assets/521f267d-e5df-47fa-8bd8-269639430175" />
 
 <img width="1536" height="2048" alt="image" src="https://github.com/user-attachments/assets/5c48d98c-68a0-4365-b385-89fbb2457665" />
