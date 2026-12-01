@@ -233,7 +233,7 @@ Get-DhcpServerv4Lease -ScopeId 172.16.27.0
 
 **Quel est son nom DNS ?** (à compléter, par exemple CLIENT01.DC300160006.local)
 
-![alt](images/exercice11-baux.png)
+![alt images](https://github.com/CollegeBoreal/INF1084-202-26A-06/blob/ee2fe08c7339ce419a464dfaf111985b2b107e1a/7.DNS/300160006/images/Screenshot%202026-12-01%20122240.png)
 
 ## Exercice 12 : Vérifier les enregistrements DNS dynamiques
 
