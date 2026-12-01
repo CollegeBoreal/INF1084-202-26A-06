@@ -57,6 +57,7 @@ New-ADGroup `
 Vérification :
 Get-ADGroup -Identity "Students"
 
+<img src="images/1796139132495_image.png" width="40%">
 
 5. Création des utilisateurs
 Deux utilisateurs ont été créés dans l'OU Students.
