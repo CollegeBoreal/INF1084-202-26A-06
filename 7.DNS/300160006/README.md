@@ -24,7 +24,6 @@ hostname
 
 La commande `hostname` affiche CLIENT01, ce qui confirme que je suis bien sur le client.
 
-![alt](images/connexion-client01.png)
 
 ## Exercice 1 : Vérifier la configuration DNS du client
 
@@ -36,8 +35,6 @@ ipconfig /all
 
 Le résultat montre l'adresse IP statique 172.16.27.20, la passerelle 172.16.27.1 et le serveur DNS 172.16.27.10, qui est le contrôleur de domaine. Le DHCP est désactivé (DHCP Enabled : No), ce qui est normal à ce stade, car l'adresse a été configurée manuellement.
 
-![alt](images/exercice1-ipconfig.png)
-
 ## Exercice 2 : Vérifier la résolution DNS
 
 J'ai testé la résolution du nom du domaine depuis CLIENT01.
@@ -48,7 +45,7 @@ Resolve-DnsName DC300160006.local
 
 Le DNS répond avec un enregistrement de type A qui associe DC300160006.local à l'adresse 172.16.27.10. Le client trouve donc bien le contrôleur de domaine grâce au DNS.
 
-![alt](images/exercice2-resolve-dns.png)
+![alt images ](https://github.com/CollegeBoreal/INF1084-202-26A-06/blob/5599926594f98950e74b13e5194804f9213dc6aa/7.DNS/300160006/images/Screenshot%202026-12-01%20112453.png)
 
 ## Exercice 3 : Vérifier les enregistrements Active Directory
 
