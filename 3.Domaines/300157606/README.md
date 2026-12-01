@@ -1,11 +1,18 @@
 
 TP03 – Windows : Domaines
+
 Installation et configuration d’un domaine Active Directory
+
 Collège Boréal
+
 INF1084 – Administration Windows
+
 Nom : Ouahiba Bouzidi 
+
 Matricule : 300157606
+
 Date : 24 novembre 2026
+
 
 
 Introduction et objectifs
