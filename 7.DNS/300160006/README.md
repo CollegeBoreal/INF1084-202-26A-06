@@ -56,8 +56,7 @@ Resolve-DnsName _ldap._tcp.dc._msdcs.DC300160006.local -Type SRV
 ```
 
 Le résultat retourne un enregistrement SRV qui pointe vers dc300160006.dc300160006.local, sur le port 389 (LDAP), avec l'adresse 172.16.27.10 dans la section Additional.
-
-![alt](images/exercice3-srv.png)
+![alt images](https://github.com/CollegeBoreal/INF1084-202-26A-06/blob/5366c5019ae217b6ab92d118189272a61643e75e/7.DNS/300160006/images/Screenshot%202026-12-01%20112545.png)
 
 **Quel serveur est retourné ?**
 Le contrôleur de domaine dc300160006.dc300160006.local (172.16.27.10), sur le port 389 (LDAP).
