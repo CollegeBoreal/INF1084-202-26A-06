@@ -194,6 +194,9 @@ Figure — Vérification de la correction du lecteur partagé
 
 Cette capture montre les vérifications faites dans PowerShell après la correction de la GPO MapSharedFolder :
 
+
+<img src="images/1796087804280_image.png" width="40%">
+
 Chemin enregistré dans la GPO : le mappage du lecteur Z: pointe maintenant vers \\SRV300159437\SharedResources, avec les deux barres obliques inverses. Le chemin réseau est donc valide.
 Le partage répond : la commande Test-Path renvoie True, ce qui confirme que le dossier partagé est accessible sur le réseau.
 Permissions SMB : le groupe Students a le droit Change (modification) et le groupe Domain Admins a le droit Full (contrôle total).
