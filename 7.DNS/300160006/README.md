@@ -125,7 +125,7 @@ nltest /dsgetdc:DC300160006.local
 
 **Résultat :** 
 
-![alt images]()
+![alt images](https://github.com/CollegeBoreal/INF1084-202-26A-06/blob/764173cf22e2e0166d8c4497192fbe548f2dc8a2/7.DNS/300160006/images/Screenshot%202026-12-01%20114033.png)![alt images](
 ---
 
 # Partie 2 : DHCP
