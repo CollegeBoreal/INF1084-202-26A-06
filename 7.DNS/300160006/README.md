@@ -84,7 +84,7 @@ nltest /dsgetdc:DC300160006.local
 
 Le résultat affiche `DC: \\DC300160006.DC300160006.local` et `Address: \\172.16.27.10`. Le nom du domaine et de la forêt est DC300160006.local, et le site est Default-First-Site-Name. Les drapeaux (Flags) indiquent que ce serveur est PDC, GC, DS, LDAP, KDC et DNS_DC : il fournit donc l'annuaire, LDAP, Kerberos (KDC), le catalogue global et le DNS. La commande s'est terminée avec succès.
 
-![alt](images/exercice4-nltest.png)
+![alt images](https://github.com/CollegeBoreal/INF1084-202-26A-06/blob/8b2bf9c161058cdafc707ec21d7713b160e43aa0/7.DNS/300160006/images/Screenshot%202026-12-01%20113109.png)
 
 ## Démonstration : casser le DNS
 
