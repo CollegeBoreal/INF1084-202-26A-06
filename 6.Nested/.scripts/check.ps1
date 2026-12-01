@@ -82,6 +82,8 @@ for ($i = 0; $i -lt $STUDENTS.Count; $i++) {
     $StudentID = $parts[0]
     $ServerIP  = $SERVERS[$i]
 
+    $url    = Get-GitHubAvatarLink -GitHubID $GitHubID -AvatarID $AvatarID
+
     Write-Host ""
     Write-Host "Validation $StudentID sur $ServerIP..." -ForegroundColor Cyan
 
@@ -198,7 +200,7 @@ for ($i = 0; $i -lt $STUDENTS.Count; $i++) {
         Write-Host "LABNAT    : $NatIcon"
         Write-Host "Préfixe   : $NatPrefix"
 
-        $md += "| $Counter | $StudentID | $ServerIP | $DCIcon | $ClientIcon | $NatIcon | $NatPrefix | $ResultIcon |"
+        $md += "| $Counter | [$StudentID](../$StudentID/README.md) $url | $ServerIP | $DCIcon | $ClientIcon | $NatIcon | $NatPrefix | $ResultIcon |"
     }
     catch {
 
