@@ -1,0 +1,3 @@
+'Get-EventLog -LogName "Directory Service" -Newest 20' | Set-Content .\services2.ps1
+'Get-EventLog -LogName "Directory Service" -Newest 20' | Set-Content .\services2.ps1'Get-EventLog -LogName "System" -Newest 20 | Where-Object {$_.Source -eq "Netlogon"}' | Add-Content .\services2.ps1
+'Get-WinEvent -LogName "Directory Service" -MaxEvents 20 | Format-Table TimeCreated, Id, LevelDisplayName, Message -AutoSize' | Add-Content .\services2.ps1

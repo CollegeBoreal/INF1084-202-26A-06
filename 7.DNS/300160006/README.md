@@ -276,7 +276,26 @@ Get-DhcpServerv4Lease -ScopeId 172.16.27.0
 ![alt images](https://github.com/CollegeBoreal/INF1084-202-26A-06/blob/adb80474fbbe5b4f27ef3cdbd86c9ac05f5d164d/7.DNS/300160006/images/Screenshot%202026-12-01%20123002.png)
 
 ---
+## Questions de réflexion
+DNS
 
+Pourquoi Active Directory dépend-il du DNS ? Le client utilise le DNS pour trouver le contrôleur de domaine, Kerberos et LDAP.
+
+Que contient la zone DNS du domaine ? Des enregistrements A, des enregistrements SRV, et les machines et services du domaine.
+
+Pourquoi les enregistrements SRV sont-ils importants ? Ils permettent aux clients de localiser automatiquement les services (LDAP, Kerberos, contrôleurs de domaine).
+
+Pourquoi 8.8.8.8 ne peut-il pas remplacer le DNS d'Active Directory ? Il ne connaît pas la zone interne du domaine.
+
+## DHCP
+
+Pourquoi DHCP simplifie-t-il l'administration réseau ? La configuration est centralisée et automatique, sans configurer chaque ordinateur à la main.
+
+Quels paramètres réseau peuvent être distribués automatiquement ? L'adresse IP, le masque, la passerelle, le DNS et le nom de domaine.
+
+Quels problèmes DHCP permet-il d'éviter ? Les conflits d'adresses IP, les mauvais DNS ou passerelles, et les erreurs humaines.
+
+Quel est l'impact d'un mauvais DNS distribué par DHCP ? Tous les clients sont touchés : ils ne trouvent plus le domaine et ne peuvent plus ouvrir de session.
 
 
 # Tableau récapitulatif

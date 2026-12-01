@@ -521,8 +521,53 @@ Get-ADComputer confirme la présence de DC300157606 et CLIENT01 dans Active Dire
 Explication : Get-ADComputer affiche DC300157606 et CLIENT01 avec leurs noms DNS complets. Cette vérification confirme que le client est enregistré dans Active Directory.
 
 
+Capture 55 – Création de l’utilisateur Etudiant1
+
+<img width="2000" height="1500" alt="A" src="https://github.com/user-attachments/assets/94bd5505-6185-454a-bf24-9232437560f9" />
+
+
+J’ai créé un nouvel utilisateur nommé Etudiant1 dans le domaine DC300157606.local à l’aide de la commande PowerShell New-ADUser. La valeur Enabled : True confirme que le compte est activé.
+
+
+Capture 56 – Vérification du compte utilisateur
+
+<img width="2000" height="1500" alt="B" src="https://github.com/user-attachments/assets/fd1cf3cf-469b-4a89-a17f-69ecbcc23934" />
+
+
+J’ai utilisé la commande Get-ADUser -Identity Etudiant1 pour vérifier les informations du compte et confirmer sa création dans Active Directory.
+
+
+Capture 57 – Connexion administrative à CLIENT01
+
+<img width="2000" height="1500" alt="C" src="https://github.com/user-attachments/assets/f402f938-4611-4050-ba97-72d50d070e6e" />
+
+J’ai vérifié que la machine virtuelle CLIENT01 était en cours d’exécution, puis j’ai utilisé la commande Enter-PSSession pour accéder à cette machine avec le compte administrateur local.
+
+
+Capture 58– Attribution des droits de connexion
+
+<img width="2000" height="1500" alt="D" src="https://github.com/user-attachments/assets/45ac6b4d-5ce4-4025-bafe-0b251011dc48" />
+
+J’ai ajouté l’utilisateur DC157606\Etudiant1 au groupe local Remote Desktop Users de CLIENT01 afin de lui permettre de se connecter à distance. La commande Get-LocalGroupMember confirme son ajout au groupe.
+
+
+Capture 59 – Authentification de l’utilisateur du domaine
+
+<img width="2000" height="1500" alt="E" src="https://github.com/user-attachments/assets/710ab85f-7ca2-40ee-a744-a9ebeece0277" />
+
+J’ai saisi l’identifiant DC157606\Etudiant1 et son mot de passe dans la fenêtre de connexion de la machine virtuelle CLIENT01.
+
+
+Capture 60 – Ouverture de la session utilisateur
+
+<img width="2000" height="1500" alt="F" src="https://github.com/user-attachments/assets/a09317c9-d601-466b-908a-c4e2c03a4942" />
+
+Cette capture montre l’ouverture du bureau Windows de CLIENT01 après la tentative d’authentification avec le compte Etudiant1.
+
 
 Conclusion
 
 
 	Ce TP m’a permis de mettre en place un laboratoire Hyper-V imbriqué, de configurer un réseau privé et un domaine Active Directory. Les tests réseau et DNS sont concluants. La valeur PartOfDomain = True et la présence de CLIENT01 dans Active Directory confirment la réussite de l’intégration au domaine.
+
+J’ai créé et configuré un utilisateur dans mon domaine Active Directory hébergé dans l’environnement Hyper-V. J’ai également attribué les droits de connexion nécessaires sur CLIENT01 et testé l’ouverture de session.
