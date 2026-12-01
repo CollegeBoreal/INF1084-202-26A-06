@@ -187,6 +187,20 @@ Nous avons également vérifié les permissions NTFS :
 icacls "C:\SharedResources"
 
 
+
+Figure — Vérification de la correction du lecteur partagé
+
+
+
+Cette capture montre les vérifications faites dans PowerShell après la correction de la GPO MapSharedFolder :
+
+Chemin enregistré dans la GPO : le mappage du lecteur Z: pointe maintenant vers \\SRV300159437\SharedResources, avec les deux barres obliques inverses. Le chemin réseau est donc valide.
+Le partage répond : la commande Test-Path renvoie True, ce qui confirme que le dossier partagé est accessible sur le réseau.
+Permissions SMB : le groupe Students a le droit Change (modification) et le groupe Domain Admins a le droit Full (contrôle total).
+Liaison de la GPO : la GPO MapSharedFolder est bien liée à l'OU Students et elle est activée (Enabled = True).
+Emplacement de l'utilisateur : Etudiant1 se trouve dans l'OU Students et son compte est activé. La GPO s'appliquera donc à lui lors de sa connexion.
+
+
 Les résultats ont confirmé que le groupe Students possédait les droits de modification.
 Le lecteur Z: n'était pas présent dans la session administrateur. Cela est cohérent avec le fait que la GPO cible les utilisateurs de l'OU Students. Le mappage automatique doit être validé dans une session utilisateur sur une machine membre du domaine.
 9. Difficultés rencontrées
