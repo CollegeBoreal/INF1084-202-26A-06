@@ -88,8 +88,12 @@ for ($i = 0; $i -lt $STUDENTS.Count; $i++) {
 
     $parts = $STUDENTS[$i] -split '\|'
 
-    $StudentID = $parts[0]
     $ServerIP  = $SERVERS[$i]
+
+    $StudentID = $parts[0]
+    $GitHubID  = $parts[1]
+    $AvatarID  = $parts[2]
+
 
     $url    = Get-GitHubAvatarLink -GitHubID $GitHubID -AvatarID $AvatarID
 
