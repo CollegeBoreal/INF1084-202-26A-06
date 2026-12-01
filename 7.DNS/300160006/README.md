@@ -188,7 +188,7 @@ Get-DhcpServerv4OptionValue -ScopeId 172.16.27.0
 
 **Résultat :** (à compléter)
 
-![alt](images/exercice8-options.png)
+![alt images](https://github.com/CollegeBoreal/INF1084-202-26A-06/blob/e3e525f3624c2412797b06bf9a439384a1e9610a/7.DNS/300160006/images/Screenshot%202026-12-01%20115635.png)
 
 ## Exercice 9 : Activer DHCP sur CLIENT01
 
