@@ -12,7 +12,6 @@
 ## 1. Création des utilisateurs et du groupe
 
 Un script PowerShell (`utilisateurs1.ps1`) a été utilisé pour automatiser la création des objets Active Directory.
-<img width="479" height="509" alt="1" src="https://github.com/user-attachments/assets/5d1c0f73-b2da-4b5f-aead-f535a4397d93" />
 
 Les opérations réalisées :
 
@@ -21,8 +20,8 @@ Les opérations réalisées :
 - Création des utilisateurs `Etudiant1` et `Etudiant2`.
 - Ajout des deux utilisateurs au groupe `Students`.
 
-<img width="479" height="514" alt="2" src="https://github.com/user-attachments/assets/4de906c9-e68f-48f3-ba83-0cc64cb7cec7" />
-.
+<img width="479" height="509" alt="1" src="https://github.com/user-attachments/assets/182c1a6d-5327-484d-a175-1a5d8bfba392" />
+
 
 ---
 
@@ -43,7 +42,7 @@ icacls C:\SharedResources /grant "DC300157307\Students:(OI)(CI)M"
 
 Le partage réseau a été créé sous le nom `SharedResources`.
 
-<img width="481" height="507" alt="3" src="https://github.com/user-attachments/assets/593e3ba8-fdc3-4da0-bdef-cac1bd467a8c" />
+<img width="479" height="514" alt="2" src="https://github.com/user-attachments/assets/8fb72445-0afd-4326-b1d0-4a03f44dc026" />
 
 
 ---
@@ -58,7 +57,7 @@ La GPO a été liée à l'OU suivante :
 OU=Students,DC=DC300157307,DC=local
 ```
 
-<img width="481" height="505" alt="4" src="https://github.com/user-attachments/assets/8134b364-1c1e-43fe-964a-a92c2f269c4e" />
+<img width="481" height="507" alt="3" src="https://github.com/user-attachments/assets/ac072a42-dd7f-468c-91d7-872c6c45932d" />
 
 
 ---
@@ -76,6 +75,7 @@ net use Z: \\SRV300157307\SharedResources /persistent:no
 Le script est configuré dans la section Logon de la GPO `MapSharedFolder`.
 
 
+<img width="481" height="505" alt="4" src="https://github.com/user-attachments/assets/e6db86a9-fc93-4e40-8daf-d24e202970cc" />
 
 ---
 
@@ -89,6 +89,7 @@ gpupdate /force
 
 Les mises à jour des stratégies ordinateur et utilisateur se sont terminées avec succès.
 
+<img width="742" height="139" alt="image" src="https://github.com/user-attachments/assets/b6260c3f-a876-4f11-bbf0-9eac67ca58b2" />
 
 
 ---
@@ -106,10 +107,8 @@ net use Z: \\SRV300157307\SharedResources /user:DC300157307\Etudiant1
 L'accès au partage a été confirmé avec succès.
 
 
-
 ---
 
 ## Conclusion
 
 Ce TP m'a permis de pratiquer la création et la gestion des objets Active Directory, la création d'un groupe et d'utilisateurs, la configuration des permissions NTFS et SMB, ainsi que la création et l'application d'une GPO permettant le mappage d'un lecteur réseau.
-
