@@ -16,10 +16,19 @@ $PSDefaultParameterValues['Set-Content:Encoding'] = 'utf8'
 
 . ../.scripts/students.ps1
 
+# --------------------------------------
+# VALIDATION
+# --------------------------------------
+
+# Importer les fonctions
+. ../.scripts/functions.ps1
+. ../.scripts/commons.ps1
+
 if (-not $SERVERS) {
     Write-Host "La variable `$SERVERS n'a pas été trouvée." -ForegroundColor Red
     exit
 }
+
 
 # --------------------------------------
 # Authentification
