@@ -1,330 +1,415 @@
-🌐 Laboratoire — Pourquoi DNS et DHCP sont indispensables à Active Directory
+# Laboratoire — DNS et DHCP au service d'Active Directory
 
-Collège Boréal — Techniques des systèmes informatiques
-Identifiant étudiant : 300159437
-Environnement : Windows Server 2022 / Hyper-V (virtualisation imbriquée)
+| | |
+|---|---|
+| **Établissement** | Collège Boréal — Techniques des systèmes informatiques |
+| **Identifiant étudiant** | 300159437 |
+| **Environnement** | Windows Server 2022 · Hyper-V (virtualisation imbriquée) |
+| **Domaine** | `DC300159437.local` |
+| **Date** | 30 novembre 2026 |
 
-📑 Sommaire
-Objectif
-Architecture du laboratoire
-Partie 1 — DNS
-Partie 2 — DHCP
-Questions de réflexion
-Difficultés rencontrées
-Conclusion
-🎯 Objectif
+---
 
-Ce laboratoire montre :
+## Table des matières
 
-pourquoi Active Directory dépend entièrement du DNS ;
-ce qui se passe quand le DNS d'un client est mal configuré ;
-comment installer et configurer un serveur DHCP sur le contrôleur de domaine ;
-comment DHCP distribue automatiquement l'adresse IP, la passerelle et le DNS aux clients ;
-comment le client est enregistré automatiquement dans le DNS (mise à jour dynamique).
-🏗️ Architecture du laboratoire
-Élément	Configuration
-🖥️ Serveur parent (hôte Hyper-V)	SRV300159437
-🌐 Réseau privé	172.16.22.0/24
-🚪 Passerelle NAT	172.16.22.1
-🏢 Contrôleur de domaine (VM)	DC300159437
-📍 IP du DC	172.16.22.10
-💻 Client (VM)	CLIENT01
-📍 IP du client au départ (fixe)	172.16.22.20
-🌲 Domaine	DC300159437.local (nom NetBIOS : LAB300159437)
-📦 Plage DHCP	172.16.22.100 → 172.16.22.200
-                 SRV300159437 (hôte Hyper-V)
-                 passerelle NAT 172.16.22.1
-                            │
-              ┌─────────────┴─────────────┐
-              │                           │
-      DC300159437                     CLIENT01
-      172.16.22.10                    DHCP → 172.16.22.100
-      AD DS + DNS + DHCP              membre du domaine
-Partie 1 — DNS
-🤔 Pourquoi Active Directory a besoin du DNS
+1. [Objectifs](#1-objectifs)
+2. [Architecture](#2-architecture)
+3. [Partie 1 — Rôle du DNS dans Active Directory](#3-partie-1--rôle-du-dns-dans-active-directory)
+4. [Partie 2 — Mise en place du service DHCP](#4-partie-2--mise-en-place-du-service-dhcp)
+5. [Questions de réflexion](#5-questions-de-réflexion)
+6. [Difficultés rencontrées](#6-difficultés-rencontrées)
+7. [Conclusion](#7-conclusion)
 
-Quand un poste ouvre une session dans le domaine, il doit trouver :
+---
 
-le contrôleur de domaine ;
-le service Kerberos (authentification) ;
-le service LDAP (annuaire) ;
-les stratégies de groupe (GPO).
+## 1. Objectifs
 
-Windows trouve tous ces services grâce au DNS. Le contrôleur de domaine publie dans sa zone DNS des enregistrements spéciaux de type SRV, par exemple _ldap._tcp.dc._msdcs.DC300159437.local. Le client interroge ces enregistrements pour savoir quel serveur offre quel service.
+Ce laboratoire a pour but de :
 
-Sans DNS, le client ne sait pas où se trouve le domaine : il ne peut ni joindre le domaine, ni ouvrir une session, ni appliquer les GPO.
+- démontrer la **dépendance d'Active Directory envers le DNS** ;
+- observer les **conséquences d'un DNS mal configuré** sur un poste client ;
+- **installer, autoriser et configurer un serveur DHCP** sur le contrôleur de domaine ;
+- **distribuer automatiquement** l'adresse IP, la passerelle et le DNS aux clients ;
+- vérifier l'**enregistrement dynamique** des clients dans le DNS.
 
-🧪 Exercice 1 — Vérifier la configuration DNS du client
+---
 
-Sur CLIENT01 :
+## 2. Architecture
 
-powershell
+### 2.1 Plan d'adressage
+
+| Rôle | Nom | Adresse IP |
+|---|---|---|
+| Hôte Hyper-V / passerelle NAT | `SRV300159437` | `172.16.22.1` |
+| Contrôleur de domaine (AD DS, DNS, DHCP) | `DC300159437` | `172.16.22.10` (fixe) |
+| Poste client | `CLIENT01` | `172.16.22.20` (fixe) → `172.16.22.100` (DHCP) |
+
+| Paramètre | Valeur |
+|---|---|
+| Réseau | `172.16.22.0/24` |
+| Domaine | `DC300159437.local` (NetBIOS : `LAB300159437`) |
+| Plage DHCP | `172.16.22.100` – `172.16.22.200` |
+
+### 2.2 Schéma logique
+
+```
+                    SRV300159437 — Hôte Hyper-V
+                    Passerelle NAT : 172.16.22.1
+                               │
+                 Réseau privé 172.16.22.0/24
+                               │
+            ┌──────────────────┴──────────────────┐
+            │                                     │
+     DC300159437                             CLIENT01
+     172.16.22.10                            172.16.22.100 (DHCP)
+     AD DS · DNS · DHCP                      Membre du domaine
+```
+
+---
+
+## 3. Partie 1 — Rôle du DNS dans Active Directory
+
+### 3.1 Principe
+
+Lors d'une ouverture de session, un poste membre du domaine doit localiser le **contrôleur de domaine**, le service **Kerberos** (authentification), le service **LDAP** (annuaire) et les **stratégies de groupe**.
+
+Cette localisation repose sur le DNS. Le contrôleur de domaine publie dans sa zone des **enregistrements SRV**, par exemple `_ldap._tcp.dc._msdcs.DC300159437.local`, qui indiquent quel serveur fournit quel service. Sans un DNS capable de répondre à ces requêtes, aucun service Active Directory n'est accessible.
+
+### 3.2 Exercice 1 — Configuration DNS du client
+
+```powershell
 ipconfig /all
+```
 
-Résultat : le serveur DNS configuré sur CLIENT01 est 172.16.22.10, c'est-à-dire le contrôleur de domaine. C'est indispensable : un client d'un domaine doit toujours utiliser le DNS d'Active Directory.
+**Résultat :** le serveur DNS de `CLIENT01` est `172.16.22.10`, c'est-à-dire le contrôleur de domaine. C'est la configuration requise pour tout poste membre d'un domaine.
 
-🧪 Exercice 2 — Vérifier la résolution DNS
-powershell
+### 3.3 Exercice 2 — Résolution du nom de domaine
+
+```powershell
 Resolve-DnsName DC300159437.local
+```
 
-Résultat : le nom de domaine DC300159437.local est résolu en 172.16.22.10. Le client sait donc où se trouve le domaine.
+**Résultat :** le nom `DC300159437.local` est résolu en `172.16.22.10`.
 
-🧪 Exercice 3 — Vérifier les enregistrements Active Directory
-powershell
+### 3.4 Exercice 3 — Enregistrement SRV du contrôleur de domaine
+
+```powershell
 Resolve-DnsName _ldap._tcp.dc._msdcs.DC300159437.local -Type SRV
+```
 
-Quel serveur est retourné ? Le contrôleur de domaine DC300159437.DC300159437.local, sur le port 389 (LDAP).
+| Question | Réponse |
+|---|---|
+| Quel serveur est retourné ? | `DC300159437.DC300159437.local`, port **389** (LDAP). |
+| Pourquoi cet enregistrement est-il nécessaire ? | Il permet au client de trouver automatiquement un contrôleur de domaine offrant LDAP, sans connaître son nom ni son adresse. |
+| Que se passerait-il s'il était absent ? | Aucun contrôleur de domaine ne serait trouvé : jonction au domaine, ouverture de session et application des GPO échoueraient. |
 
-Pourquoi cet enregistrement est-il nécessaire ? C'est grâce à lui qu'un client trouve automatiquement un contrôleur de domaine qui offre le service LDAP, sans connaître son nom ni son adresse à l'avance.
+### 3.5 Exercice 4 — Localisation du contrôleur de domaine
 
-Que se passerait-il s'il était absent ? Le client ne trouverait aucun contrôleur de domaine. Il serait impossible de joindre le domaine, d'ouvrir une session ou d'appliquer les GPO.
-
-🧪 Exercice 4 — Localiser un contrôleur de domaine
-powershell
+```powershell
 nltest /dsgetdc:DC300159437.local
+```
 
-Résultat : nltest trouve le contrôleur de domaine à l'adresse \\172.16.22.10, et la commande se termine avec The command completed successfully. C'est exactement la recherche que fait Windows lors d'une ouverture de session.
+**Résultat :** le contrôleur de domaine est localisé à l'adresse `\\172.16.22.10` (*The command completed successfully*). Il s'agit de la même recherche que celle effectuée par Windows lors d'une ouverture de session.
 
-💥 Démonstration — Casser le DNS
+### 3.6 Démonstration — Panne DNS
 
-On remplace temporairement le DNS du client par celui de Google :
+Le DNS du client est remplacé temporairement par un DNS public :
 
-powershell
+```powershell
 $IF = (Get-NetAdapter | Where-Object Status -eq "Up").Name
 Set-DnsClientServerAddress -InterfaceAlias $IF -ServerAddresses 8.8.8.8
 Clear-DnsClientCache
 Resolve-DnsName DC300159437.local
 nltest /dsgetdc:DC300159437.local /force
+```
 
-Résultat : Resolve-DnsName échoue, car le nom n'existe pas sur Google DNS.
+**Résultat :** la résolution du domaine échoue.
 
-Observation : sans l'option /force, nltest a encore trouvé le contrôleur de domaine. Le service Netlogon garde en cache l'emplacement du DC trouvé récemment. Avec /force, le client doit refaire une vraie recherche DNS, et celle-ci échoue.
+> **Remarque :** sans l'option `/force`, `nltest` a d'abord retrouvé le contrôleur de domaine. Le service **Netlogon** conserve en cache l'emplacement du dernier DC trouvé. L'option `/force` oblige le client à refaire une recherche DNS, qui échoue alors.
 
-Pourquoi la recherche échoue-t-elle ? Le client interroge 8.8.8.8, qui ne connaît pas la zone DC300159437.local.
+| Question | Réponse |
+|---|---|
+| Pourquoi la recherche échoue-t-elle ? | Le client interroge `8.8.8.8`, qui ne détient pas la zone `DC300159437.local`. |
+| Pourquoi Google DNS ne connaît-il pas le domaine ? | La zone `.local` est privée : elle n'existe que sur le contrôleur de domaine et n'est jamais publiée sur Internet. |
+| Quel service AD dépend du DNS ? | La localisation des contrôleurs de domaine (enregistrements SRV), donc Kerberos, LDAP, les GPO et la jonction au domaine. |
 
-Pourquoi Google DNS ne connaît-il pas votre domaine ? La zone DC300159437.local existe uniquement sur notre contrôleur de domaine. Un domaine en .local est privé : il n'est jamais publié sur Internet.
+### 3.7 Rétablissement du DNS
 
-Quel service AD dépend du DNS ? La localisation des contrôleurs de domaine (enregistrements SRV), et donc Kerberos, LDAP, l'application des GPO et la jonction au domaine.
-
-✅ Réparer le DNS
-powershell
+```powershell
 Set-DnsClientServerAddress -InterfaceAlias $IF -ServerAddresses 172.16.22.10
 Clear-DnsClientCache
 Resolve-DnsName DC300159437.local
 nltest /dsgetdc:DC300159437.local
+```
 
-Résultat : dès que le client utilise de nouveau le DNS du DC, la résolution fonctionne et le contrôleur de domaine est retrouvé.
+**Résultat :** dès que le client utilise de nouveau le DNS du contrôleur de domaine, la résolution et la localisation du DC fonctionnent.
 
-Partie 2 — DHCP
-🚪 Pourquoi DHCP est important
+---
 
-Sans DHCP, chaque machine doit être configurée à la main : adresse IP, masque, passerelle et DNS. Pour 100 ordinateurs, cela fait 100 configurations manuelles, avec des risques de conflits d'adresses IP, de mauvais DNS, de mauvaise passerelle et d'erreurs humaines. DHCP centralise toute cette configuration sur un seul serveur et la distribue automatiquement.
+## 4. Partie 2 — Mise en place du service DHCP
 
-🧪 Exercice 5 — Installer DHCP
+### 4.1 Intérêt du DHCP
 
-Sur DC300159437 :
+Une configuration manuelle de chaque poste (adresse IP, masque, passerelle, DNS) devient vite ingérable : pour 100 postes, il faut 100 interventions, avec des risques de **conflits d'adresses**, de **DNS erroné**, de **passerelle incorrecte** et d'**erreurs de saisie**. Le DHCP centralise cette configuration sur un serveur unique et la distribue automatiquement.
 
-powershell
+### 4.2 Exercice 5 — Installation du rôle DHCP
+
+*Exécuté sur `DC300159437`.*
+
+```powershell
 Install-WindowsFeature DHCP -IncludeManagementTools
+```
 
-Exercice 5 - Installation DHCP
+![Figure 1 — Installation du rôle DHCP](images/ex05-install-dhcp.jpg)
 
-Explication de la capture :
+*Figure 1 — Installation du rôle DHCP sur DC300159437*
 
-Success : True : l'installation a réussi.
-Restart Needed : No : aucun redémarrage n'est nécessaire.
-Feature Result : deux composants ont été installés, le rôle DHCP Server et les outils d'administration DHCP Server Tools (console et commandes PowerShell).
-🧪 Exercice 6 — Autoriser le serveur DHCP
-powershell
+**Analyse :**
+- `Success : True` : l'installation a réussi.
+- `Restart Needed : No` : aucun redémarrage n'est requis.
+- `Feature Result` : le rôle **DHCP Server** et les outils d'administration **DHCP Server Tools** sont installés.
+
+### 4.3 Exercice 6 — Autorisation du serveur dans Active Directory
+
+```powershell
 Add-DhcpServerSecurityGroup
 Restart-Service DHCPServer
 Add-DhcpServerInDC -DnsName DC300159437.DC300159437.local -IPAddress 172.16.22.10
 Get-DhcpServerInDC
+```
 
-Exercice 6 - Autorisation
+![Figure 2 — Autorisation du serveur DHCP](images/ex06-autorisation.jpg)
 
-Explication de la capture :
+*Figure 2 — Autorisation du serveur DHCP dans Active Directory*
 
-Add-DhcpServerSecurityGroup crée les groupes de sécurité locaux DHCP Administrators et DHCP Users. Le service est ensuite redémarré pour qu'il en tienne compte : c'est le sens des messages jaunes Waiting for service… to start.
-Add-DhcpServerInDC autorise le serveur DHCP dans Active Directory.
-Get-DhcpServerInDC affiche la liste des serveurs autorisés : on y voit dc300159437.dc300159437.local avec l'adresse 172.16.22.10.
+**Analyse :**
+- `Add-DhcpServerSecurityGroup` crée les groupes locaux *DHCP Administrators* et *DHCP Users*. Le service est ensuite redémarré, d'où les avertissements *Waiting for service… to start*.
+- `Add-DhcpServerInDC` inscrit le serveur dans la liste des serveurs DHCP autorisés du domaine.
+- `Get-DhcpServerInDC` confirme l'autorisation de `dc300159437.dc300159437.local` (`172.16.22.10`).
 
-Pourquoi autoriser le serveur ? Dans un domaine, un serveur DHCP Windows non autorisé refuse de distribuer des adresses. Cette autorisation empêche qu'un serveur DHCP installé par erreur (ou malveillant) perturbe le réseau.
+> Dans un domaine, un serveur DHCP Windows **non autorisé** ne distribue aucune adresse. Ce mécanisme protège le réseau contre les serveurs DHCP installés par erreur ou malveillants.
 
-🧪 Exercice 7 — Créer une plage DHCP
-powershell
-Add-DhcpServerv4Scope -Name LAB -StartRange 172.16.22.100 -EndRange 172.16.22.200 -SubnetMask 255.255.255.0 -State Active
-Get-DhcpServerv4Scope | fl
+### 4.4 Exercice 7 — Création de l'étendue
 
-Exercice 7 - Plage
+```powershell
+Add-DhcpServerv4Scope -Name LAB -StartRange 172.16.22.100 -EndRange 172.16.22.200 `
+    -SubnetMask 255.255.255.0 -State Active
+Get-DhcpServerv4Scope | Format-List
+```
 
-Explication de la capture :
+![Figure 3 — Création de l'étendue LAB](images/ex07-plage.jpg)
 
-Champ	Valeur	Signification
-ScopeId	172.16.22.0	Le réseau couvert par l'étendue
-Name	LAB	Le nom de l'étendue
-StartRange / EndRange	172.16.22.100 → 172.16.22.200	Les 101 adresses que le serveur peut distribuer
-SubnetMask	255.255.255.0	Le masque donné aux clients (/24)
-LeaseDuration	8.00:00:00	La durée du bail : 8 jours
-State	Active	L'étendue distribue des adresses
+*Figure 3 — Propriétés de l'étendue DHCP « LAB »*
 
-Les adresses fixes du réseau (.1 pour la passerelle, .10 pour le DC) sont en dehors de la plage. Le serveur ne peut donc pas les attribuer à un client par erreur.
+**Analyse :**
 
-🧪 Exercice 8 — Configurer les options DHCP
-powershell
+| Propriété | Valeur | Signification |
+|---|---|---|
+| `ScopeId` | `172.16.22.0` | Réseau couvert par l'étendue |
+| `Name` | `LAB` | Nom de l'étendue |
+| `StartRange` – `EndRange` | `172.16.22.100` – `172.16.22.200` | 101 adresses distribuables |
+| `SubnetMask` | `255.255.255.0` | Masque transmis aux clients (/24) |
+| `LeaseDuration` | `8.00:00:00` | Durée du bail : 8 jours |
+| `State` | `Active` | L'étendue distribue des adresses |
+
+Les adresses statiques de l'infrastructure (`.1` pour la passerelle, `.10` pour le DC) sont **exclues de la plage**. Aucun conflit d'adresses n'est donc possible.
+
+### 4.5 Exercice 8 — Configuration des options
+
+```powershell
 Set-DhcpServerv4OptionValue -Router 172.16.22.1 -DnsServer 172.16.22.10 -DnsDomain DC300159437.local
-Get-DhcpServerv4OptionValue | ft -a
+Get-DhcpServerv4OptionValue | Format-Table -AutoSize
+```
 
-Exercice 8 - Options
+![Figure 4 — Options DHCP du serveur](images/ex08-options.jpg)
 
-Explication de la capture :
+*Figure 4 — Options DHCP configurées au niveau du serveur*
 
-Option	Nom	Valeur	Rôle
-003	Router	172.16.22.1	La passerelle par défaut, pour sortir du réseau
-006	DNS Servers	172.16.22.10	Le serveur DNS, le DC, indispensable pour trouver le domaine
-015	DNS Domain Name	DC300159437.local	Le suffixe DNS ajouté au nom des clients
+**Analyse :**
 
-Ces options sont définies au niveau du serveur : elles s'appliquent à toutes les étendues. L'option 006 est la plus importante pour Active Directory : si elle pointait vers un mauvais DNS, aucun client ne trouverait le domaine (voir la démonstration de la partie 1).
+| Option | Nom | Valeur | Rôle |
+|---|---|---|---|
+| **003** | Router | `172.16.22.1` | Passerelle par défaut |
+| **006** | DNS Servers | `172.16.22.10` | Serveur DNS : le contrôleur de domaine |
+| **015** | DNS Domain Name | `DC300159437.local` | Suffixe DNS des clients |
 
-🧪 Exercice 9 — Activer DHCP sur CLIENT01
+Ces options, définies au niveau du serveur, s'appliquent à toutes les étendues. **L'option 006 est critique** pour Active Directory : un DNS erroné à cet endroit rendrait le domaine introuvable pour tous les clients (voir la section 3.6).
 
-Avant d'activer DHCP, il faut retirer l'adresse IP fixe, la passerelle et le DNS manuels. Sinon, le client garde son ancienne configuration.
+### 4.6 Exercice 9 — Passage de CLIENT01 en DHCP
 
-powershell
+*Exécuté sur `CLIENT01`.*
+
+```powershell
 Remove-NetIPAddress -InterfaceAlias Ethernet -AddressFamily IPv4 -Confirm:$false
 Remove-NetRoute -InterfaceAlias Ethernet -DestinationPrefix 0.0.0.0/0 -Confirm:$false
 Set-NetIPInterface -InterfaceAlias Ethernet -Dhcp Enabled
 Set-DnsClientServerAddress -InterfaceAlias Ethernet -ResetServerAddresses
 ipconfig /renew
 ipconfig /registerdns
+```
 
-Exercice 9 - CLIENT01 en DHCP
+![Figure 5 — CLIENT01 passe en DHCP](images/ex09-dhcp-client.jpg)
 
-Explication de la capture :
+*Figure 5 — Bascule de CLIENT01 d'une adresse statique vers le DHCP*
 
-Remove-NetIPAddress et Remove-NetRoute suppriment l'ancienne adresse fixe 172.16.22.20 et la passerelle saisie à la main.
-Set-NetIPInterface -Dhcp Enabled active le mode DHCP sur la carte réseau.
-Set-DnsClientServerAddress -ResetServerAddresses efface le DNS manuel : le client utilisera celui fourni par DHCP.
-ipconfig /renew demande une adresse au serveur DHCP. CLIENT01 reçoit 172.16.22.100, la première adresse de la plage, avec le masque 255.255.255.0, la passerelle 172.16.22.1 et le suffixe DNS DC300159437.local (option 015).
-ipconfig /registerdns force l'enregistrement du client dans le DNS. Le message confirme que l'enregistrement a été lancé.
-🧪 Exercice 10 — Vérifier la configuration reçue
-powershell
+**Analyse :**
+
+| Étape | Effet |
+|---|---|
+| `Remove-NetIPAddress` / `Remove-NetRoute` | Suppression de l'adresse fixe `172.16.22.20` et de la passerelle manuelle |
+| `Set-NetIPInterface -Dhcp Enabled` | Activation du DHCP sur la carte réseau |
+| `Set-DnsClientServerAddress -ResetServerAddresses` | Suppression du DNS manuel au profit de celui fourni par DHCP |
+| `ipconfig /renew` | Obtention de l'adresse **`172.16.22.100`** et du suffixe `DC300159437.local` |
+| `ipconfig /registerdns` | Enregistrement du client dans le DNS du domaine |
+
+### 4.7 Exercice 10 — Vérification de la configuration reçue
+
+```powershell
 ipconfig /all | findstr /i "Host DHCP IPv4 Subnet Gateway Servers Lease"
+```
 
-Exercice 10 - Configuration reçue
+![Figure 6 — Configuration IP reçue par CLIENT01](images/ex10-ipconfig-dhcp.jpg)
 
-Explication de la capture :
+*Figure 6 — Paramètres réseau reçus par CLIENT01*
 
-Ligne	Valeur	Ce que ça prouve
-Host Name	CLIENT01	C'est bien le client
-DHCP Enabled	Yes	La configuration n'est plus manuelle
-IPv4 Address	172.16.22.100 (Preferred)	Adresse reçue de la plage LAB
-Subnet Mask	255.255.255.0	Masque reçu de l'étendue
-Lease Obtained / Expires	30 nov. → 8 déc. 2026	Bail de 8 jours, comme configuré
-Default Gateway	172.16.22.1	Option 003 reçue
-DHCP Server	172.16.22.10	C'est bien notre DC qui a répondu
-DNS Servers	172.16.22.10	Option 006 reçue : le client utilise le DNS d'AD
+**Analyse :**
 
-Tous les paramètres réseau ont été reçus automatiquement, sans aucune saisie manuelle.
+| Paramètre | Valeur | Origine |
+|---|---|---|
+| DHCP Enabled | `Yes` | Mode automatique actif |
+| IPv4 Address | `172.16.22.100` | Étendue LAB |
+| Subnet Mask | `255.255.255.0` | Étendue LAB |
+| Default Gateway | `172.16.22.1` | Option 003 |
+| DHCP Server | `172.16.22.10` | Serveur ayant répondu : DC300159437 |
+| DNS Servers | `172.16.22.10` | Option 006 |
+| Lease Obtained / Expires | 30 nov. → 8 déc. 2026 | Bail de 8 jours |
 
-🧪 Exercice 11 — Vérifier les baux DHCP
+L'ensemble de la configuration réseau a été obtenu **sans aucune saisie manuelle**.
 
-Sur DC300159437 :
+### 4.8 Exercice 11 — Consultation des baux
 
-powershell
-Get-DhcpServerv4Lease -ScopeId 172.16.22.0 | ft IPAddress,HostName,ClientId,AddressState,LeaseExpiryTime -a
+*Exécuté sur `DC300159437`.*
 
-Exercice 11 - Baux
+```powershell
+Get-DhcpServerv4Lease -ScopeId 172.16.22.0 |
+    Format-Table IPAddress, HostName, ClientId, AddressState, LeaseExpiryTime -AutoSize
+```
 
-Que voyez-vous ? Le serveur DHCP garde la trace de chaque adresse qu'il a attribuée. On voit un seul bail, celui de CLIENT01 :
+![Figure 7 — Baux DHCP actifs](images/ex11-baux.jpg)
 
-Champ	Valeur	Signification
-IPAddress	172.16.22.100	L'adresse attribuée
-HostName	CLIENT01.DC300159437.local	Le nom complet du client
-ClientId	00-15-5d-ed-11-18	L'adresse MAC de la carte réseau de CLIENT01
-AddressState	Active	Le bail est en cours
-LeaseExpiryTime	8 déc. 2026	La date d'expiration du bail
+*Figure 7 — Bail attribué à CLIENT01, vu depuis le serveur DHCP*
 
-Quelle adresse a été attribuée à CLIENT01 ? 172.16.22.100.
+**Analyse :**
 
-Quel est son nom DNS ? CLIENT01.DC300159437.local.
+| Champ | Valeur | Signification |
+|---|---|---|
+| `IPAddress` | `172.16.22.100` | Adresse attribuée |
+| `HostName` | `CLIENT01.DC300159437.local` | Nom complet (FQDN) du client |
+| `ClientId` | `00-15-5d-ed-11-18` | Adresse MAC de la carte réseau du client |
+| `AddressState` | `Active` | Bail en cours de validité |
+| `LeaseExpiryTime` | 8 déc. 2026 | Expiration du bail |
 
-🧪 Exercice 12 — Vérifier les enregistrements DNS dynamiques
-powershell
-Get-DnsServerResourceRecord -ZoneName DC300159437.local -Name CLIENT01 | ft HostName,RecordType,Timestamp,TimeToLive,@{n="IP";e={$_.RecordData.IPv4Address}} -a
+| Question | Réponse |
+|---|---|
+| Que voyez-vous ? | Le bail unique de CLIENT01, avec son adresse, son nom, son adresse MAC et son expiration. |
+| Quelle adresse a été attribuée ? | `172.16.22.100` |
+| Quel est son nom DNS ? | `CLIENT01.DC300159437.local` |
 
-Exercice 12 - DNS dynamique
+### 4.9 Exercice 12 — Enregistrement DNS dynamique
 
-Explication de la capture :
+```powershell
+Get-DnsServerResourceRecord -ZoneName DC300159437.local -Name CLIENT01 |
+    Format-Table HostName, RecordType, Timestamp, TimeToLive,
+        @{n="IP"; e={$_.RecordData.IPv4Address}} -AutoSize
+```
 
-La zone DC300159437.local contient un enregistrement A (nom → adresse IPv4) : CLIENT01 → 172.16.22.100. C'est bien la nouvelle adresse donnée par DHCP, et plus l'ancienne adresse fixe.
-L'enregistrement possède un horodatage (Timestamp). C'est la preuve qu'il a été créé dynamiquement : un enregistrement créé à la main n'a pas d'horodatage. Cet horodatage sert aussi au nettoyage automatique des enregistrements périmés.
-Le TTL de 20 minutes indique combien de temps les autres machines peuvent garder cette réponse en cache.
+![Figure 8 — Enregistrement DNS de CLIENT01](images/ex12-dns-dynamique.jpg)
 
-Pourquoi CLIENT01 apparaît-il dans le DNS ? Grâce à la mise à jour dynamique du DNS : quand le client reçoit son adresse, il l'enregistre automatiquement dans la zone du domaine.
+*Figure 8 — Enregistrement A de CLIENT01 dans la zone DC300159437.local*
 
-Qui a créé cet enregistrement ? Le client Windows lui-même. Comme il est membre du domaine, il fait une mise à jour sécurisée de son enregistrement A auprès du DNS d'Active Directory. Le serveur DHCP peut aussi créer l'enregistrement inverse (PTR).
+**Analyse :**
+- La zone contient un enregistrement **A** `CLIENT01` → **`172.16.22.100`**. Il pointe vers la nouvelle adresse DHCP, et non vers l'ancienne adresse fixe.
+- La présence d'un **horodatage** (*Timestamp*) prouve que l'enregistrement a été créé **dynamiquement**. Un enregistrement statique n'en possède pas. Cet horodatage sert aussi au nettoyage automatique des enregistrements obsolètes.
+- Le **TTL de 20 minutes** fixe la durée pendant laquelle les autres machines peuvent conserver cette réponse en cache.
 
-Quel lien existe-t-il entre DHCP et DNS ? DHCP attribue l'adresse au client, puis cette adresse est enregistrée automatiquement dans le DNS. Même si l'adresse d'un poste change, son nom pointe toujours vers la bonne adresse IP, sans intervention de l'administrateur.
+| Question | Réponse |
+|---|---|
+| Pourquoi CLIENT01 apparaît-il dans le DNS ? | Grâce à la **mise à jour dynamique du DNS** : le client enregistre son adresse dès qu'il la reçoit. |
+| Qui a créé cet enregistrement ? | Le client lui-même, par une mise à jour **sécurisée** autorisée parce qu'il est membre du domaine. Le serveur DHCP peut en complément créer l'enregistrement inverse (PTR). |
+| Quel lien existe-t-il entre DHCP et DNS ? | DHCP attribue l'adresse, puis celle-ci est enregistrée automatiquement dans le DNS. Le nom d'un poste reste ainsi toujours associé à sa bonne adresse IP. |
 
-🧪 Exercice 13 — Réinitialiser CLIENT01
+### 4.10 Exercice 13 — Libération et renouvellement du bail
 
-Sur CLIENT01 :
+*Exécuté sur `CLIENT01`.*
 
-powershell
+```powershell
 ipconfig /release
 ipconfig /renew
 ipconfig /all | findstr /i "IPv4 Lease"
+```
 
-Exercice 13 - Release / Renew
+![Figure 9 — Libération et renouvellement du bail](images/ex13-renew-client.jpg)
 
-Explication de la capture :
+*Figure 9 — CLIENT01 après `ipconfig /release` puis `ipconfig /renew`*
 
-ipconfig /release rend l'adresse au serveur DHCP : le client n'a plus d'adresse.
-ipconfig /renew demande une nouvelle adresse : le client reçoit de nouveau 172.16.22.100.
-Les dates du bail ont changé : le bail a été obtenu de nouveau, et son expiration est repoussée de 8 jours à partir de ce moment.
+**Analyse :**
+- `ipconfig /release` restitue l'adresse au serveur DHCP.
+- `ipconfig /renew` déclenche une nouvelle demande : le client obtient de nouveau **`172.16.22.100`**.
+- Les dates d'obtention et d'expiration du bail sont mises à jour.
 
-Le bail a-t-il changé ? L'adresse n'a pas changé, mais le bail a été renouvelé (nouvelles dates). Le serveur DHCP reconnaît le client grâce à son adresse MAC (00-15-5d-ed-11-18) et lui redonne la même adresse, puisqu'elle est encore libre. Côté serveur, Get-DhcpServerv4Lease affiche la nouvelle date d'expiration : la capture de l'exercice 11 a été prise après ce renouvellement.
+**Le bail a-t-il changé ?**
+L'**adresse IP est identique**, mais le **bail a été renouvelé** avec de nouvelles dates. Le serveur identifie le client par son adresse MAC (`00-15-5d-ed-11-18`) et lui réattribue la même adresse, restée disponible. La figure 7 a été capturée après ce renouvellement et reflète la nouvelle date d'expiration.
 
-🎓 Questions de réflexion
-DNS
+---
 
-Pourquoi Active Directory dépend-il du DNS ? Les clients localisent les contrôleurs de domaine, Kerberos et LDAP grâce aux enregistrements SRV du DNS. Sans DNS, aucun service AD n'est accessible.
+## 5. Questions de réflexion
 
-Que contient la zone DNS du domaine ? Un enregistrement SOA, des enregistrements NS, des enregistrements A pour les serveurs et les postes (par exemple CLIENT01 → 172.16.22.100), des enregistrements SRV (_ldap, _kerberos, _gc) et la zone _msdcs.
+### 5.1 DNS
 
-Pourquoi les enregistrements SRV sont-ils importants ? Ils indiquent quel serveur offre quel service (LDAP, Kerberos, catalogue global) et sur quel port. C'est grâce à eux qu'un client trouve automatiquement un contrôleur de domaine.
+| Question | Réponse |
+|---|---|
+| Pourquoi Active Directory dépend-il du DNS ? | Les clients localisent les contrôleurs de domaine, Kerberos et LDAP grâce aux enregistrements SRV. Sans DNS, aucun service AD n'est accessible. |
+| Que contient la zone DNS du domaine ? | Les enregistrements SOA et NS, les enregistrements A des serveurs et des postes (par exemple `CLIENT01` → `172.16.22.100`), les enregistrements SRV (`_ldap`, `_kerberos`, `_gc`) et la zone `_msdcs`. |
+| Pourquoi les enregistrements SRV sont-ils importants ? | Ils indiquent quel serveur fournit quel service, et sur quel port. Ils permettent la découverte automatique des contrôleurs de domaine. |
+| Pourquoi `8.8.8.8` ne peut-il pas remplacer le DNS AD ? | Un DNS public ne détient ni la zone privée `DC300159437.local`, ni ses enregistrements SRV. |
 
-Pourquoi 8.8.8.8 ne peut-il pas remplacer votre DNS Active Directory ? Google DNS ne connaît que les domaines publics d'Internet. Il ne possède ni la zone privée DC300159437.local, ni ses enregistrements SRV.
+### 5.2 DHCP
 
-DHCP
+| Question | Réponse |
+|---|---|
+| Pourquoi DHCP simplifie-t-il l'administration ? | La configuration est centralisée et distribuée automatiquement. Dans ce lab, un simple `ipconfig /renew` a suffi à configurer entièrement CLIENT01. |
+| Quels paramètres peuvent être distribués ? | Adresse IP, masque, passerelle (003), serveurs DNS (006), nom de domaine (015) et durée du bail. |
+| Quels problèmes DHCP évite-t-il ? | Les conflits d'adresses, les erreurs de saisie (DNS, passerelle) et la perte de temps. |
+| Quel est l'impact d'un mauvais DNS distribué par DHCP ? | Tous les postes héritent de l'erreur simultanément : plus aucun ne trouve le domaine, ce qui bloque la jonction, l'ouverture de session et les GPO sur l'ensemble du réseau. |
 
-Pourquoi DHCP simplifie-t-il l'administration réseau ? La configuration réseau est centralisée sur un seul serveur et distribuée automatiquement. Il n'y a plus d'intervention à faire poste par poste : dans ce lab, CLIENT01 a reçu toute sa configuration avec un simple ipconfig /renew.
+---
 
-Quels paramètres réseau peuvent être distribués automatiquement ? L'adresse IP, le masque de sous-réseau, la passerelle (option 003), les serveurs DNS (option 006), le nom de domaine (option 015) et la durée du bail.
+## 6. Difficultés rencontrées
 
-Quels problèmes DHCP permet-il d'éviter ? Les conflits d'adresses IP, les erreurs de saisie (mauvais DNS, mauvaise passerelle) et la perte de temps.
+| Problème | Cause | Résolution |
+|---|---|---|
+| `nltest` trouvait encore le DC malgré le DNS `8.8.8.8` | Cache du service Netlogon | Utilisation de l'option `/force` pour imposer une nouvelle recherche DNS |
+| Erreur `ResourceUnavailable` lors de la configuration DHCP | Rôle DHCP installé par erreur sur CLIENT01 au lieu du DC | Désinstallation sur CLIENT01 (`Uninstall-WindowsFeature DHCP`), puis installation sur DC300159437 |
+| Le client conservait son adresse fixe | `Set-NetIPInterface -Dhcp Enabled` ne supprime pas la configuration statique | Suppression préalable de l'adresse IP, de la route par défaut et des DNS manuels |
 
-Quel est l'impact d'un mauvais DNS distribué par DHCP ? Tous les postes reçoivent la même erreur en même temps. Plus aucun ne trouve le contrôleur de domaine : jonction au domaine, ouverture de session et GPO échouent sur tout le réseau. C'est la panne de la démonstration de la partie 1, mais sur tous les postes à la fois.
+---
 
-🛠️ Difficultés rencontrées
-Cache Netlogon : pendant la démonstration, nltest trouvait encore le DC malgré le DNS 8.8.8.8. L'option /force a été nécessaire pour forcer une nouvelle recherche DNS.
-DHCP installé sur la mauvaise machine : le rôle DHCP a d'abord été installé sur CLIENT01 au lieu du contrôleur de domaine. Les commandes suivantes renvoyaient l'erreur ResourceUnavailable. Le rôle a été désinstallé de CLIENT01 (Uninstall-WindowsFeature DHCP), puis installé sur DC300159437.
-Passage en DHCP : la commande Set-NetIPInterface -Dhcp Enabled seule ne suffit pas. Il faut d'abord supprimer l'adresse IP fixe et la route par défaut, puis réinitialiser les DNS manuels. Sinon, le client garde son ancienne configuration.
-🏆 Conclusion
+## 7. Conclusion
 
-Une infrastructure Microsoft repose sur trois services qui dépendent les uns des autres :
+Une infrastructure Microsoft repose sur trois services interdépendants :
 
-        Active Directory   → authentification, utilisateurs, groupes, GPO
-               ▲
-              DNS          → localisation des DC, résolution de noms, enregistrements SRV
-               ▲
-             DHCP          → adresses IP, DNS et passerelle distribués automatiquement
+```
+   Active Directory   →  Authentification · utilisateurs · groupes · GPO
+          ▲
+         DNS          →  Localisation des DC · résolution de noms · enregistrements SRV
+          ▲
+        DHCP          →  Distribution automatique de l'adresse IP, du DNS et de la passerelle
+```
 
-Ce laboratoire l'a montré concrètement :
+Ce laboratoire l'a démontré de façon concrète :
 
-avec un mauvais DNS (8.8.8.8), le client ne trouve plus le domaine ;
-avec DHCP, CLIENT01 a reçu automatiquement son adresse (172.16.22.100), sa passerelle et le bon DNS ;
-grâce à la mise à jour dynamique, CLIENT01 a été enregistré automatiquement dans le DNS d'Active Directory.
+- avec un DNS public (`8.8.8.8`), le client **ne localise plus le domaine** ;
+- avec DHCP, CLIENT01 a reçu **automatiquement** son adresse (`172.16.22.100`), sa passerelle et le **DNS du domaine** ;
+- grâce à la mise à jour dynamique, CLIENT01 a été **enregistré automatiquement** dans la zone DNS d'Active Directory.
 
-Sans DNS, Active Directory ne fonctionne pas. Sans DHCP, l'administration devient manuelle. Avec AD DS, DNS et DHCP ensemble, on obtient une infrastructure Windows complète, comme dans la majorité des entreprises.
+Sans DNS, Active Directory ne peut pas fonctionner. Sans DHCP, l'administration du réseau reste manuelle et source d'erreurs. Réunis, **AD DS, DNS et DHCP** forment le socle d'une infrastructure Windows d'entreprise.
