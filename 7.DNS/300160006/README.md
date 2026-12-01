@@ -209,7 +209,7 @@ Remove-NetRoute -InterfaceAlias "Ethernet" -NextHop 172.16.27.1 -Confirm:$false
 ipconfig /renew
 ```
 
-![alt](images/exercice9-activer-dhcp.png)
+![alt images ](https://github.com/CollegeBoreal/INF1084-202-26A-06/blob/79f89085e06cf0c3c2624fdf2ce3cd9dd4e0c8e9/7.DNS/300160006/images/Screenshot%202026-12-01%20120501.png)![alt images](
 
 ## Exercice 10 : Vérifier la configuration reçue
 
