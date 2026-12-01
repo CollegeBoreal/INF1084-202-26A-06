@@ -241,7 +241,7 @@ Get-DhcpServerv4Lease -ScopeId 172.16.27.0
 Get-DnsServerResourceRecord -ZoneName DC300160006.local | Where-Object HostName -like "CLIENT01*"
 ```
 
-![alt](images/exercice12-dns-dynamique.png)
+![alt images](https://github.com/CollegeBoreal/INF1084-202-26A-06/blob/42ee810519becbd6dc51c423df5fef8d5ce1e665/7.DNS/300160006/images/Screenshot%202026-12-01%20122302.png)
 
 **Pourquoi CLIENT01 apparaît-il dans le DNS ?**
 Son adresse est enregistrée dynamiquement dans la zone du domaine, ce qui permet de le joindre par son nom.
