@@ -205,12 +205,14 @@ Une tentative de connexion Bureau à distance a été effectuée vers `10.7.237.
 
 
 
-Comme `Etudiant1` est membre de `Students`, et que `Students` a été ajouté à `Remote Desktop Users`, le test RDP avec Etudiant1 reste à diagnostiquer. Le test de refus attendu doit être réalisé avec un compte de test qui n'appartient pas à `Students` (par exemple `Visiteur`). Ce test avec un compte extérieur n'est pas confirmé par les captures réelles incluses ici.
+Comme `Etudiant1` est membre de `Students`, et que `Students` a été ajouté à `Remote Desktop Users`, le test RDP avec Etudiant1 reste à reussi. Le test de refus attendu doit être réalisé avec un compte de test qui n'appartient pas à `Students` (par exemple `Visiteur`). Ce test avec un compte extérieur n'est pas confirmé par les captures réelles incluses ici.
 
 
 
-![Capture 14 — Échec RDP observé avec Etudiant1]
-<img width="585" height="301" alt="13" src="https://github.com/user-attachments/assets/6f401bb6-d60b-451e-acab-9060871902a5" />
+![Capture 14 — Échec RDP observé avec Etudiantvisiteur]
+<img width="575" height="290" alt="image" src="https://github.com/user-attachments/assets/c5d6ca0f-60c7-4537-aa31-3521e38fdec3" />
+
+
 
 
 ## 7. Bilan des tests
@@ -228,8 +230,8 @@ Comme `Etudiant1` est membre de `Students`, et que `Students` a été ajouté à
 | Pare-feu RDP | TCP-In et UDP-In activés | Vérifié |
 | Groupe Remote Desktop Users | `Students` ajouté | Vérifié |
 | Droit `SeRemoteInteractiveLogonRight` | Administrateurs et Remote Desktop Users | Vérifié |
-| Connexion RDP avec Etudiant1 | Échec |refuser|
-| Refus RDP avec un compte  Students |
+| Connexion RDP avec Etudiant1 | reussi |verifier|
+| Refus RDP avec un compte  Studentsvisiteur | refuser | verifier
 
 ## 8. Conclusion
 

@@ -7,6 +7,16 @@
 
 ---
 
+## 🔐 Informations de connexion
+
+Pour ouvrir une session sur CLIENT01 :
+
+- **Utilisateur :** `Etudiant1`
+- **Mot de passe :** `Floro@1234`
+- **Connexion :** sélectionner **Other user**, puis entrer les informations ci-dessus.
+
+---
+
 ## 🎯 Objectif
 
 Ce mini-laboratoire permet de comprendre pourquoi Active Directory dépend du DNS et comment DHCP simplifie la configuration réseau des postes clients.
