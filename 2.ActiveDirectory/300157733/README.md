@@ -95,7 +95,14 @@ J'ai appris à vérifier la configuration d'un domaine, à gérer les comptes ut
 
 Les commandes de vérification permettent de documenter et de confirmer la configuration réalisée.
 
-**Statut :** Travail réalisé – vérifications à l'appui.
+
+<img width="1200" height="1600" alt="image" src="https://github.com/user-attachments/assets/d8682459-9e01-4408-b4d3-8d2b6cc58036" />
+
+<img width="1200" height="1600" alt="image" src="https://github.com/user-attachments/assets/4c4fbb4e-ed0b-41f0-8949-787e97b548e8" />
+
+<img width="1200" height="1600" alt="image" src="https://github.com/user-attachments/assets/0334c80b-0b94-4aa3-8825-fc25bab71761" />
+
+
 
 
 
