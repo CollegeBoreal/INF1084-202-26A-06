@@ -157,9 +157,9 @@ Add-DhcpServerInDC -DnsName "DC300160006.DC300160006.local" -IPAddress 172.16.27
 Get-DhcpServerInDC
 ```
 
-**Résultat :** (à compléter)
+**Résultat :** 
 
-![alt](images/exercice6-autoriser-dhcp.png)
+![alt images](https://github.com/CollegeBoreal/INF1084-202-26A-06/blob/0e77cd60608b338d7ebdc60ab9859161c60ca162/7.DNS/300160006/images/Screenshot%202026-12-01%20115238.png)
 
 ## Exercice 7 : Créer une plage DHCP
 
