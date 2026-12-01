@@ -13,27 +13,28 @@ Environnement : Windows Server 2022, Hyper-V et PowerShell
 Le but de ce laboratoire est de mettre en place une infrastructure indépendante avec un réseau privé, un contrôleur de domaine Active Directory et une machine cliente. Chaque machine est configurée selon le plan d’adressage attribué.
 
 2. Plan d’adressage
-Élément	Configuration
-Serveur parent
-	SRV300160424 (SRV28)
-IP du serveur parent
-	10.7.237.229
-Commutateur interne
-	LAB
-Réseau privé
-	172.16.28.0/24
-Passerelle NAT
-	172.16.28.1
-Contrôleur de domaine
-    DC300160424 — 172.16.28.10
-Domaine AD DS
-	DC300160424.local
-Nom NetBIOS
-   AD300160424
-Client
-   CLIENT01 — 172.16.28.20
-DNS du DC et du client
-    172.16.28.10
+   
+Élément    	Configuration
+Serveur parent:
+	SRV300160424 (SRV28),
+IP du serveur parent:
+	10.7.237.229,
+Commutateur interne:
+	LAB,
+Réseau privé:
+	172.16.28.0/24,
+Passerelle NAT:
+	172.16.28.1,
+Contrôleur de domaine:
+    DC300160424 — 172.16.28.10,
+Domaine AD DS:
+	DC300160424.local,
+Nom NetBIOS:
+   AD300160424,
+Client:
+   CLIENT01 — 172.16.28.20,
+DNS du DC et du client:
+    172.16.28.10,
 
 Les adresses de l’exemple du professeur ont été adaptées au réseau 28.
 
