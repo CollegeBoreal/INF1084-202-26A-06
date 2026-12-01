@@ -217,9 +217,9 @@ ipconfig /renew
 ipconfig /all
 ```
 
-**Résultat :** (à compléter : adresse entre 172.16.27.100 et 172.16.27.200, passerelle 172.16.27.1, DNS 172.16.27.10, DHCP Enabled : Yes)
+**Résultat :** 
 
-![alt](images/exercice10-ipconfig.png)
+![alt images](https://github.com/CollegeBoreal/INF1084-202-26A-06/blob/1b7043815b178af339dfc159e6817ae02c046e51/7.DNS/300160006/images/Screenshot%202026-12-01%20120651.png)
 
 ## Exercice 11 : Vérifier les baux DHCP (sur le DC)
 
