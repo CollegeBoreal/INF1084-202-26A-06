@@ -39,7 +39,7 @@ Les tâches principales sont :
 
 - Vérifier le domaine Active Directory.
 - Créer et gérer des unités d'organisation.
-- Créer un groupe Students et des utilisateurs.
+- Créer un mgroupe Students et des utilisateurs.
 - Configurer un dossier partagé SMB.
 - Créer et lier une GPO MapSharedFolder.
 - Configurer automatiquement le lecteur réseau Z:.
