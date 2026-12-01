@@ -55,11 +55,13 @@ Le script filtre les services dont le nom ou le nom d'affichage correspond à de
 
 ![Capture 1 — Création du dossier de laboratoire]
 
-![alt text](<Capture d’écran1.png>)
+<img width="951" height="751" alt="Capture d’écran1" src="https://github.com/user-attachments/assets/65a282c6-b647-4335-8fcf-f3b533201ceb" />
+
 
 ![Capture 2 — Résultat du script services1.ps1]
 
-![alt text](2.png)
+<img width="950" height="750" alt="2" src="https://github.com/user-attachments/assets/fc030f6e-87a3-4145-8a72-f4c76bb98cbc" />
+
 
 ### 2. Consulter les événements — `services2.ps1`
 
@@ -71,7 +73,9 @@ Le script affiche les 20 derniers événements du journal `Directory Service`, f
 
 **Remarque :** l'absence de résultat pour le filtre Netlogon signifie qu'aucun événement correspondant n'a été retourné parmi les 20 événements système consultés. Cela ne signifie pas nécessairement que le service Netlogon est en panne.
 
-![Capture 3 — Consultation des événements AD](captures/Capture3.png)
+![Capture 3 — Consultation des événements AD]
+
+<img width="956" height="833" alt="3" src="https://github.com/user-attachments/assets/fe9e5654-637e-482f-bbbf-9c6a230d9d81" />
 
 ### 3. Exporter les événements — `services3.ps1`
 
@@ -84,7 +88,8 @@ Le script crée le dossier `C:\Logs` s'il n'existe pas, puis exporte les 50 év�
 
 **Résultat observé :** le fichier `ADLogs.csv` a été créé et sa présence a été vérifiée avec `Get-ChildItem`.
 
-![Capture 4 — Exportation et vérification du fichier CSV](captures/Capture4.png)
+![Capture 4 — Exportation et vérification du fichier CSV]
+
 
 ### 4. Arrêter et redémarrer DFSR — `services4.ps1`
 
@@ -96,7 +101,9 @@ Le script arrête le service DFSR, affiche son état, le redémarre, puis affich
 
 **Résultat observé :** le service est passé à `Stopped`, puis à `Running` après son redémarrage.
 
-![Capture 5 — Arrêt et redémarrage de DFSR](captures/Capture5.png)
+![Capture 5 — Arrêt et redémarrage de DFSR]
+
+<img width="954" height="833" alt="capture 5" src="https://github.com/user-attachments/assets/810df1b1-3858-43da-a9a6-ed28ff78ea33" />
 
 > **Attention :** DFSR participe notamment à la réplication de SYSVOL entre contrôleurs de domaine. N'arrêter ce service que dans un environnement de laboratoire ou pendant une fenêtre de maintenance autorisée. L'arrêt peut interrompre temporairement la réplication.
 
