@@ -146,7 +146,7 @@ Install-WindowsFeature DHCP -IncludeManagementTools
 
 **Résultat :** (à compléter : Success = True)
 
-![alt](images/exercice5-install-dhcp.png)
+![alt images](https://github.com/CollegeBoreal/INF1084-202-26A-06/blob/e7ba7452168c35a7dc3f9217ada9fd7a7362237c/7.DNS/300160006/images/Screenshot%202026-12-01%20114708.png)
 
 ## Exercice 6 : Autoriser le serveur DHCP
 
