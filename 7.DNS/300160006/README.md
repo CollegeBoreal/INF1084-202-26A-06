@@ -170,9 +170,10 @@ Get-DhcpServerv4Scope
 
 La plage distribue les adresses de 172.16.27.100 à 172.16.27.200.
 
-**Résultat :** (à compléter)
+**Résultat :** 
 
-![alt](images/exercice7-plage.png)
+![alt images](
+
 
 ## Exercice 8 : Configurer les options DHCP
 
