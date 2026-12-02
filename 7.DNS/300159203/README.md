@@ -6,6 +6,36 @@
 **Environnement :** Windows Server 2022 / Windows 10-11  
 
 ---
+## 0. Informations de connexion pour la vérification
+
+Les informations suivantes permettent d'ouvrir une session sur les machines virtuelles du laboratoire.
+
+### Contrôleur de domaine – DC300159203
+
+| Paramètre | Information |
+|---|---|
+| Nom de la machine | DC300159203 |
+| Domaine | DC300159203.local |
+| Nom d'utilisateur | `AD300159203\Administrator` |
+| Mot de passe | Infra@2024 |
+
+### Client – CLIENT01
+
+| Paramètre | Information |
+|---|---|
+| Nom de la machine | CLIENT01 |
+| Domaine | DC300159203.local |
+| Nom d'utilisateur | `AD300159203\Administrator` |
+| Mot de passe | Infra@2024 |
+
+### Informations réseau
+
+| Paramètre | Valeur |
+|---|---|
+| Contrôleur de domaine | 172.16.21.10 |
+| Serveur DNS | 172.16.21.10 |
+| Serveur DHCP | 172.16.21.10 |
+| Passerelle | 172.16.21.1 |  
 
 ## 1. Introduction
 
