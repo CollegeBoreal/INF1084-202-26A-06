@@ -647,4 +647,4 @@ J'ai adapté les chemins de stockage aux volumes disponibles sur mon serveur et 
 
 Le résultat final démontre que ma machine cliente peut utiliser les services de mon contrôleur de domaine et que l'authentification centralisée fonctionne dans mon architecture Hyper-V.
 
-**Références du laboratoire :** [Consignes du professeur](../README.md) 
+**Références du laboratoire :** [Consignes du professeur](../README.md) · [Liste de participation](../.scripts/Participation.md)
