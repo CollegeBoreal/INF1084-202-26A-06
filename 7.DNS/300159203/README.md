@@ -374,6 +374,8 @@ J'ai ensuite vérifié les enregistrements de la zone DNS :
 ```powershell
 Get-DnsServerResourceRecord -ZoneName "DC300159203.local"
 ```
+<img width="637" height="313" alt="Screenshot 2026-12-02 143920" src="https://github.com/user-attachments/assets/63f8581c-a0d3-4c55-9bb5-084e704df75d" />
+
 
 J'ai trouvé un enregistrement de type A pour `CLIENT01`, associé à l'adresse IP `172.16.21.100`.
 
