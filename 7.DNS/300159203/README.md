@@ -395,6 +395,8 @@ ipconfig /release
 ipconfig /renew
 ipconfig /all
 ```
+<img width="509" height="571" alt="Screenshot 2026-12-02 144053" src="https://github.com/user-attachments/assets/4562bc19-b9f8-44cd-b018-970e14c124bb" />
+
 
 Le client a obtenu de nouveau l'adresse `172.16.21.100`.
 
