@@ -38,7 +38,7 @@ Capture 01 : Les services DNS, Netlogon et NTDS sont démarrés. Le nom de la ma
 
 Capture 02 : Sur SRV300157606, Get-ADDomain confirme le domaine DC300157606.local et Get-NetIPAddress montre la passerelle LAB 172.16.17.1/24. 
 
-<img width="404" height="482" alt="2" src="https://github.com/user-attachments/assets/7ff145da-1658-4967-8ad4-e81cbbce8f53" />
+<img width="1000" height="482" alt="2" src="https://github.com/user-attachments/assets/7ff145da-1658-4967-8ad4-e81cbbce8f53" />
 
 Capture 03 : Get-VM confirme que CLIENT01 et DC300157606 sont en cours d’exécution avec 4096 Mo chacun. SRV01 est arrêté. 
 
