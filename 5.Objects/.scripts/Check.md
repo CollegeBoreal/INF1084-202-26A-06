@@ -1,4 +1,4 @@
-﻿# Precision au 01-12-2026 11:49
+﻿# Precision au 04-12-2026 15:51
 
 | Table des matieres            | Description                                             |
 |-------------------------------|---------------------------------------------------------|
@@ -20,11 +20,11 @@
 
 | :hash: | Boreal :id: | :roll_of_paper: Partage SMB | :toilet: Statut SMB  | :hiking_boot: netbios | :skateboard: RDP GUI |
 |--------|-------------|-----------------------------|----------------------|-----------------------|----------------------|
-| 0 | [300147253](../300147253/README.md) [<image src='https://avatars0.githubusercontent.com/u/232965506?s=460&v=4' width=20 height=20></image>](https://github.com/azzed98) | \\\\10.7.237.202\\SharedResources | :no_entry: | DC300147253 | :x: |
+| 0 | [300147253](../300147253/README.md) [<image src='https://avatars0.githubusercontent.com/u/232965506?s=460&v=4' width=20 height=20></image>](https://github.com/azzed98) | \\\\10.7.237.202\\SharedResources | :white_check_mark: | DC300147253 | :white_check_mark: |
 | 1 | [300147866](../300147866/README.md) [<image src='https://avatars0.githubusercontent.com/u/205994850?s=460&v=4' width=20 height=20></image>](https://github.com/sofianehadjadj389) | \\\\10.7.237.203\\SharedResources | :no_entry: | DC300147866 | :x: |
-| 2 | [300147891](../300147891/README.md) [<image src='https://avatars0.githubusercontent.com/u/261496046?s=460&v=4' width=20 height=20></image>](https://github.com/amadbarry96) | \\\\10.7.237.204\\SharedResources | :no_entry: | DC300147891 | :x: |
+| 2 | [300147891](../300147891/README.md) [<image src='https://avatars0.githubusercontent.com/u/261496046?s=460&v=4' width=20 height=20></image>](https://github.com/amadbarry96) | \\\\10.7.237.204\\SharedResources | :white_check_mark: | DC300147891 | :x: |
 | 3 | [300150398](../300150398/README.md) [<image src='https://avatars0.githubusercontent.com/u/205996142?s=460&v=4' width=20 height=20></image>](https://github.com/iilyastp) | \\\\10.7.237.205\\SharedResources | :no_entry: | DC300150398 | :x: |
-| 4 | [300151722](../300151722/README.md) [<image src='https://avatars0.githubusercontent.com/u/261488966?s=460&v=4' width=20 height=20></image>](https://github.com/islamoustani5-collab) | \\\\10.7.237.206\\SharedResources | :no_entry: | DC300151722 | :x: |
+| 4 | [300151722](../300151722/README.md) [<image src='https://avatars0.githubusercontent.com/u/261488966?s=460&v=4' width=20 height=20></image>](https://github.com/islamoustani5-collab) | \\\\10.7.237.206\\SharedResources | :white_check_mark: | DC300151722 | :white_check_mark: |
 | 5 | [300151863](../300151863/README.md) [<image src='https://avatars0.githubusercontent.com/u/205994935?s=460&v=4' width=20 height=20></image>](https://github.com/HannibalCarthage) | \\\\10.7.237.207\\SharedResources | :no_entry: | DC300151863 | :x: |
 | 6 | [300152004](../300152004/README.md) [<image src='https://avatars0.githubusercontent.com/u/218153814?s=460&v=4' width=20 height=20></image>](https://github.com/danielmananga) | \\\\10.7.237.208\\SharedResources | :white_check_mark: | DC300152004 | :white_check_mark: |
 | 7 | [300153405](../300153405/README.md) [<image src='https://avatars0.githubusercontent.com/u/261492660?s=460&v=4' width=20 height=20></image>](https://github.com/rekaikkhaled) | \\\\10.7.237.209\\SharedResources | :white_check_mark: | DC300153405 | :white_check_mark: |
@@ -51,4 +51,4 @@
 | 28 | [300160504](../300160504/README.md) [<image src='https://avatars0.githubusercontent.com/u/261492337?s=460&v=4' width=20 height=20></image>](https://github.com/Mmounir07) | \\\\10.7.237.230\\SharedResources | :white_check_mark: | DC300160504 | :white_check_mark: |
 | 29 | [300160733](../300160733/README.md) [<image src='https://avatars0.githubusercontent.com/u/261489188?s=460&v=4' width=20 height=20></image>](https://github.com/belhadiyanis200-a11y) | \\\\10.7.237.231\\SharedResources | :no_entry: | DC300160733 | :x: |
 | 30 | [300160862](../300160862/README.md) [<image src='https://avatars0.githubusercontent.com/u/261494322?s=460&v=4' width=20 height=20></image>](https://github.com/cherifyamna) | \\\\10.7.237.232\\SharedResources | :white_check_mark: | DC300160862 | :x: |
-| :abacus: | $\displaystyle\sum_{i=1}^{31} s_i$ = 15 :chart_with_upwards_trend: = 48.39% | | | | | | | | |
+| :abacus: | $\displaystyle\sum_{i=1}^{31} s_i$ = 18 :chart_with_upwards_trend: = 58.06% | | | | | | | | |
