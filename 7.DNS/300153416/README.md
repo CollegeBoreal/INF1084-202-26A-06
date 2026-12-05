@@ -211,3 +211,6 @@ Une infrastructure Windows Server en entreprise repose sur l integration etroite
 - DHCP automatise la configuration reseau des clients et alimente le DNS via les mises a jour dynamiques.
 - DNS assure la resolution des noms et permet aux clients de localiser les services d Active Directory via les enregistrements SRV.
 - Active Directory (AD DS) centralise l authentification, les identites et les strategies de securite du domaine DC300153416.local.
+  <img width="1200" height="896" alt="wow1" src="https://github.com/user-attachments/assets/67e46f54-81c1-48c0-ab32-0ccce9fd2e31" />
+<img width="1200" height="896" alt="wow2" src="https://github.com/user-attachments/assets/59f37c7c-d8d8-473e-be0f-40cde2a4c78d" />
+
