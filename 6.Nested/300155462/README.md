@@ -27,6 +27,10 @@ Dans Hyper-V, `CLIENT01` est une VM de génération 2, avec 4 Gio de mémoire, u
 
 ![Console PowerShell du serveur parent avec LABNAT actif et les cartes de SRV01 et CLIENT01 reliées à lab](images/hyper-v-labnat.jpg)
 
+Le premier démarrage a atteint l’assistant Windows. La région Canada a été sélectionnée. La console est ensuite arrivée à l’écran de la licence Windows Server. La configuration de l’administrateur local et la jonction au domaine restent à terminer après cette étape.
+
+![Premier démarrage de CLIENT01 dans Hyper-V, sur l’écran de configuration de Windows Server](images/premier-demarrage-client01.jpg)
+
 ## État des manipulations
 
 Dans la VM `SRV01`, le serveur Windows nommé `SRV300155462` a été promu premier contrôleur du domaine `dc300155462.local`. La connexion administrateur du domaine est bloquée par un mot de passe refusé. Hyper-V indique zéro point de contrôle pour `SRV01`. [Capture de la promotion réussie](../../3.Domaines/300155462/images/promotion-reussie.jpg)
