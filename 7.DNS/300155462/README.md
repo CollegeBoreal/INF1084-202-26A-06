@@ -6,7 +6,7 @@
 
 ![Requête DNS SRV depuis le serveur parent vers 172.16.10.10 et réponse LDAP sur le port 389](images/dns-srv-ldap-depuis-hote.jpg)
 
-Depuis le serveur parent, une requête DNS adressée à `172.16.10.10` pour `_ldap._tcp.dc._msdcs.dc300155462.local` a renvoyé `srv300155462.dc300155462.local` et le port annoncé `389`. La VM `CLIENT01` a été créée et reliée au commutateur privé `LAB`. L’installation de Windows et la jonction au domaine restent à faire avant les tests depuis le client.
+Depuis le serveur parent, une requête DNS adressée à `172.16.10.10` pour `_ldap._tcp.dc._msdcs.dc300155462.local` a renvoyé `srv300155462.dc300155462.local` et le port annoncé `389`. La VM `CLIENT01` est reliée au commutateur privé `LAB`. L’image Windows a été installée et le premier démarrage lancé. Les tests depuis le client attendent sa configuration initiale et sa jonction au domaine.
 
 | Paramètre | Valeur |
 |---|---|
@@ -15,6 +15,8 @@ Depuis le serveur parent, une requête DNS adressée à `172.16.10.10` pour `_ld
 | Adresse du contrôleur et DNS | `172.16.10.10` |
 | Passerelle | `172.16.10.1` |
 | Plage DHCP prévue | `172.16.10.100` à `172.16.10.200` |
+
+Les contrôles supplémentaires depuis le serveur parent ont confirmé l’enregistrement `A` de `srv300155462.dc300155462.local` vers `172.16.10.10`, et les réponses `SRV` pour LDAP (`389`) et Kerberos (`88`). [Capture des trois réponses DNS](../../4.Services/300155462/images/services-tcp-et-dns.jpg)
 
 ## 1 à 4 — Vérifier le DNS depuis CLIENT01
 
