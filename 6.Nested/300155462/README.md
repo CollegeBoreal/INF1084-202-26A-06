@@ -23,7 +23,7 @@ Créer un réseau privé dans Hyper-V, y déployer un contrôleur de domaine Win
 
 Le serveur parent a répondu au Bureau à distance. Hyper-V affiche `lab` comme commutateur interne. La passerelle `172.16.10.1/24` est à l’état `Preferred`, et `labnat` est actif pour `172.16.10.0/24`. La VM `SRV01` est en cours d’exécution. Sa carte est connectée à `lab` et présente `172.16.10.10`. Une requête DNS adressée à cette IP pour `_ldap._tcp.dc._msdcs.DC300155462.local` a retourné `srv300155462.dc300155462.local` sur le port LDAP annoncé `389`.
 
-Dans Hyper-V, `CLIENT01` a été créée et vérifiée. Elle est de génération 2, avec 4 Gio de mémoire, un disque virtuel dynamique de 60 Gio à `C:\VMs\CLIENT01.vhdx` et une carte reliée à `LAB`. Le disque est sur `C:` parce que `D:` est le lecteur DVD du serveur parent. Son état est `Off`, en attente de l’installation de Windows. Le média monté sur le serveur parent contient Windows Server 2022 Evaluation.
+Dans Hyper-V, `CLIENT01` est une VM de génération 2, avec 4 Gio de mémoire, un disque dynamique de 60 Gio à `C:\VMs\CLIENT01.vhdx` et une carte reliée à `LAB`. Le média du laboratoire, monté sur le lecteur DVD du serveur parent, a fourni l’image Windows Server 2022 Standard Evaluation avec interface graphique. L’image a été appliquée au disque de `CLIENT01`. La création des fichiers de démarrage UEFI a réussi. Hyper-V indique `Running` après le lancement du premier démarrage.
 
 ![Console PowerShell du serveur parent avec LABNAT actif et les cartes de SRV01 et CLIENT01 reliées à lab](images/hyper-v-labnat.jpg)
 
@@ -34,13 +34,13 @@ Dans la VM `SRV01`, le serveur Windows nommé `SRV300155462` a été promu premi
 | Étape | Vérification ou manipulation | Résultat |
 | --- | --- | --- |
 | Réseau privé | `LAB` de type interne, passerelle `Preferred` et NAT `labnat` actif. | Vérifié sur le serveur parent |
-| Contrôleur | Vérifier l’adresse, le domaine et la forêt avec le [script du TP 3](../../3.Domaines/300155462/verification.ps1). | Adresse et réponse DNS vérifiées depuis le parent. Contrôles internes à exécuter. |
+| Contrôleur | Vérifier l’adresse, le domaine et la forêt. | Adresse, réponse DNS et racine de forêt vérifiées depuis le parent. Partages à contrôler avec une session autorisée. |
 | Organisation AD | Sur le DC, exécuter [structure-ad.ps1](structure-ad.ps1) pour créer `OU300155462` et ses sous-OU `Students`, `Groups`, `Workstations` et `Servers`. | À valider depuis une session sur le DC |
-| Client | Installer Windows sur la VM créée, configurer `172.16.10.20/24` et le DNS `172.16.10.10`, puis joindre le domaine. | VM créée, système et jonction à réaliser |
+| Client | Terminer l’assistant initial, configurer `172.16.10.20/24` et le DNS `172.16.10.10`, puis joindre le domaine. | Image installée. Premier démarrage lancé. Jonction à vérifier. |
 
 ## Configuration et validation de CLIENT01
 
-Installer une édition Windows capable de rejoindre un domaine. Nommer la machine Windows `CLIENT01` et redémarrer si le nom a changé. Depuis sa console locale, vérifier le nom de l’interface reliée à `LAB` avec `Get-NetAdapter`. Les commandes ci-dessous utilisent l’alias `Ethernet`.
+Après la configuration initiale, nommer la machine Windows `CLIENT01` et redémarrer si le nom a changé. Depuis sa console locale, vérifier le nom de l’interface reliée à `LAB` avec `Get-NetAdapter`. Les commandes ci-dessous utilisent l’alias `Ethernet`.
 
 ```powershell
 $interface = Get-NetAdapter -Name 'Ethernet'
