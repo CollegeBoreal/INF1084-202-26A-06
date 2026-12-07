@@ -51,11 +51,17 @@ Dans la VM `SRV01`, le serveur Windows nommé `SRV300155462` a été promu premi
 | Réseau privé | `LAB` de type interne, passerelle `Preferred` et NAT `labnat` actif. | Vérifié sur le serveur parent |
 | Contrôleur | Vérifier l’adresse, le domaine et la forêt. | Adresse, réponse DNS et racine de forêt vérifiées depuis le parent. Partages à contrôler avec une session autorisée. |
 | Organisation AD | Sur le DC, exécuter [structure-ad.ps1](structure-ad.ps1) pour créer `OU300155462` et ses sous-OU `Students`, `Groups`, `Workstations` et `Servers`. | À valider depuis une session sur le DC |
-| Client | Configurer `172.16.10.20/24` et le DNS `172.16.10.10`, puis joindre le domaine. | L’écran de connexion locale s’affiche. L’adresse fixe, la découverte DNS depuis le client et la jonction restent à valider. |
+| Client | Configurer `172.16.10.20/24` et le DNS `172.16.10.10`, puis joindre le domaine. | Connexion locale, adresse fixe et découverte du contrôleur validées. Le client est dans `WORKGROUP` et la jonction reste à effectuer. |
 
 ## Configuration et validation de CLIENT01
 
-Après la configuration initiale, nommer la machine Windows `CLIENT01` et redémarrer si le nom a changé. Depuis sa console locale, vérifier le nom de l’interface reliée à `LAB` avec `Get-NetAdapter`. Les commandes ci-dessous utilisent l’alias `Ethernet`.
+Après le renouvellement DHCP infructueux, j’ai configuré `172.16.10.20/24`, la passerelle `172.16.10.1` et le DNS `172.16.10.10` sur l’interface `Ethernet`. Depuis la VM, `Resolve-DnsName` a résolu le contrôleur de domaine et `nltest /dsgetdc:dc300155462.local /force` l’a trouvé. La connexion TCP au port LDAP `389` a réussi. [Relevé côté client](../../7.DNS/300155462/images/client01-dns-ldap.jpg)
+
+Le nom Windows `CLIENT01` est configuré. Windows demande un redémarrage pour l’appliquer et a signalé une session ouverte. Le client est encore dans `WORKGROUP` (`PartOfDomain = False`). La jonction nécessite un compte du domaine autorisé.
+
+### Commandes de configuration et de jonction
+
+Les commandes ci-dessous utilisent l’alias `Ethernet`. La jonction à l’unité d’organisation suppose que celle-ci existe et que le compte a les droits requis.
 
 ```powershell
 $interface = Get-NetAdapter -Name 'Ethernet'
