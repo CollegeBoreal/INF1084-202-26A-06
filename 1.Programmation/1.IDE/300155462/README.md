@@ -4,7 +4,7 @@
 
 ## État du travail
 
-Travail en cours : dépôt récupéré, configuration Git locale effectuée. La connexion SSH, l'installation de l'IDE et les captures restent à compléter. Ce document ne constitue pas encore un compte rendu final.
+Dépôt récupéré et configuration Git locale effectuée. Le README est présent sur la branche GitHub `travaux-300155462-tp1-5`. Git `2.56.0.windows.4` et Visual Studio Code portable `1.149.0` pour Windows x64 ont été vérifiés le 7 décembre. Le dépôt distant a été vérifié par HTTPS. L’authentification SSH reste à valider avec une clé enregistrée sur GitHub.
 
 ## Objectif
 
@@ -29,16 +29,23 @@ git switch -c travaux-300155462-tp1-5
 
 La configuration est limitée à ce dépôt. Le moteur TLS OpenSSL résout l'erreur Schannel rencontrée sans désactiver la vérification des certificats.
 
-## Étapes restantes
+## Configuration SSH
 
-- Créer/configurer la clé SSH et ajouter uniquement sa partie publique à GitHub.
-- Tester l'authentification SSH et configurer le dépôt distant en SSH.
-- Vérifier Visual Studio Code.
-- Ajouter les captures réelles des commandes Git et de leur résultat.
-- Vérifier la publication finale.
+Générer une clé Ed25519 si aucune clé dédiée n’existe. Dans GitHub, ajouter le contenu du fichier `.pub` dans **Settings → SSH and GPG keys**. Vérifier l’empreinte officielle de l’hôte à la première connexion. Le message GitHub doit identifier le bon compte. Configurer ensuite l’URL SSH du dépôt.
+
+```powershell
+ssh-keygen -t ed25519 -C "300155462@monboreal.ca"
+ssh -T git@github.com
+git remote set-url origin git@github.com:CollegeBoreal/INF1084-202-26A-06.git
+git remote -v
+```
+
+## Vérification GitHub du 1er décembre 2026
+
+La branche distante contient le commit [`c5b6278`](https://github.com/CollegeBoreal/INF1084-202-26A-06/commit/c5b6278d3f6a2f8bf19c6cd9f33384306a4fa7da) et le fichier `1.Programmation/1.IDE/300155462/README.md`.
 
 ## Repères
 
 `git add` prépare les modifications, `git commit` enregistre une version locale, `git pull` récupère et intègre le travail distant, et `git push` envoie les commits. Une clé privée ne doit jamais figurer dans ce dépôt.
 
-[Consignes du TP](../README.md)
+[Consignes du TP](https://github.com/CollegeBoreal/INF1084-202-26A-06/blob/main/1.Programmation/1.IDE/README.md) · [Vérification SSH](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/testing-your-ssh-connection) · [Empreintes GitHub](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/githubs-ssh-key-fingerprints)
