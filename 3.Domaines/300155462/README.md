@@ -6,6 +6,14 @@
 
 L’assistant AD DS a confirmé la promotion de `SRV01` dans le domaine `dc300155462.local`. Le 7 décembre, le serveur parent a interrogé le DNS à `172.16.10.10`. L’enregistrement SRV LDAP a renvoyé `srv300155462.dc300155462.local` sur le port annoncé `389`. La connexion administrateur à la VM est à rétablir pour valider la forêt, les services et les partages depuis Windows.
 
+## Vérification de l’annuaire depuis le serveur parent
+
+Le 7 décembre, une requête LDAP de lecture sur `RootDSE` a retourné le même contexte pour le domaine courant et la racine de la forêt, `DC=dc300155462,DC=local`. Le contrôleur s’identifie avec le nom `SRV300155462.dc300155462.local`. Les niveaux fonctionnels du domaine et de la forêt valent `7`, ce qui correspond à Windows Server 2016. Les partages `SYSVOL` et `NETLOGON` restent à contrôler avec une session autorisée.
+
+![Réponse de RootDSE avec le domaine, la racine de forêt et les niveaux fonctionnels](images/ldap-rootdse.jpg)
+
+[Commande de vérification depuis le serveur parent](../../4.Services/300155462/verifier-depuis-hote.ps1)
+
 ## Environnement observé
 
 La VM Hyper-V `SRV01`, hébergée dans mon serveur attribué, utilise Windows Server 2022. Son nom Windows initial est `TEMPLATE_VM`. Au premier contrôle, AD-Domain-Services n'était pas installé et la carte Ethernet, index 6, avait une adresse automatique `169.254.252.73`.
