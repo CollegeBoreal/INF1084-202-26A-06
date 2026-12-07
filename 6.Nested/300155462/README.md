@@ -57,7 +57,11 @@ Dans la VM `SRV01`, le serveur Windows nommé `SRV300155462` a été promu premi
 
 Après le renouvellement DHCP infructueux, j’ai configuré `172.16.10.20/24`, la passerelle `172.16.10.1` et le DNS `172.16.10.10` sur l’interface `Ethernet`. Depuis la VM, `Resolve-DnsName` a résolu le contrôleur de domaine et `nltest /dsgetdc:dc300155462.local /force` l’a trouvé. La connexion TCP au port LDAP `389` a réussi. [Relevé côté client](../../7.DNS/300155462/images/client01-dns-ldap.jpg)
 
-Le nom Windows `CLIENT01` est configuré. Windows demande un redémarrage pour l’appliquer et a signalé une session ouverte. Le client est encore dans `WORKGROUP` (`PartOfDomain = False`). La jonction nécessite un compte du domaine autorisé.
+Après redémarrage, Windows affiche bien le nom `CLIENT01`. L’IPv4 `172.16.10.20/24` et le DNS `172.16.10.10` sont toujours en place. La requête SRV LDAP réussit toujours depuis le client. Hyper-V voit les deux VM en cours d’exécution sur le commutateur interne `LAB`, avec `DhcpGuard` désactivé sur les deux cartes au moment du contrôle.
+
+![Vérification du nom Windows de CLIENT01, de son adresse et de la résolution LDAP après redémarrage](images/client01-apres-redemarrage.jpg)
+
+Le client est encore dans `WORKGROUP` (`PartOfDomain = False`). La jonction nécessite un compte du domaine autorisé.
 
 ### Commandes de configuration et de jonction
 
