@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="208" viewBox="0 0 720 208" role="img" aria-labelledby="title">
+  <title id="title">Réseau du laboratoire Administration Windows</title>
+  <rect x="1" y="1" width="718" height="206" rx="16" fill="#f1f5f9" stroke="#94a3b8"/>
+  <g font-family="Segoe UI, Arial, sans-serif" text-anchor="middle" fill="#0f172a">
+    <text x="360" y="39" font-size="21" font-weight="700">Réseau privé Hyper-V</text>
+    <rect x="40" y="72" width="225" height="91" rx="10" fill="#ffffff" stroke="#64748b"/>
+    <rect x="455" y="72" width="225" height="91" rx="10" fill="#ffffff" stroke="#64748b"/>
+    <text x="152" y="109" font-size="18" font-weight="700">CLIENT01</text>
+    <text x="152" y="137" font-size="14">Poste membre du domaine</text>
+    <text x="568" y="109" font-size="18" font-weight="700">Contrôleur de domaine</text>
+    <text x="568" y="137" font-size="14">Active Directory, DNS et DHCP</text>
+    <text x="360" y="100" font-size="15" font-weight="700">Commutateur LAB</text>
+  </g>
+  <path d="M266 121H454" stroke="#2563eb" stroke-width="4"/>
+</svg>
