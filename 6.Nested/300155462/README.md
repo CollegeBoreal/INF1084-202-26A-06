@@ -27,9 +27,20 @@ Dans Hyper-V, `CLIENT01` est une VM de génération 2, avec 4 Gio de mémoire, u
 
 ![Console PowerShell du serveur parent avec LABNAT actif et les cartes de SRV01 et CLIENT01 reliées à lab](images/hyper-v-labnat.jpg)
 
-Le premier démarrage a atteint l’assistant Windows. La région Canada a été sélectionnée. La console est ensuite arrivée à l’écran de la licence Windows Server. La configuration de l’administrateur local et la jonction au domaine restent à terminer après cette étape.
+Le premier démarrage a atteint l’assistant Windows. La région Canada a été sélectionnée. Après l’acceptation de la licence et le choix du mot de passe local, la console Windows a atteint l’écran de connexion du compte `Administrator`.
 
 ![Premier démarrage de CLIENT01 dans Hyper-V, sur l’écran de configuration de Windows Server](images/premier-demarrage-client01.jpg)
+
+### Contrôles réseau après le premier démarrage
+
+| Contrôle depuis le serveur parent | Résultat |
+| --- | --- |
+| `Get-VM CLIENT01` | VM en cours d’exécution, état `Operating normally` |
+| `Get-VMNetworkAdapter -VMName CLIENT01` | Carte reliée à `lab`, état `Ok` |
+| Adresses signalées par Hyper-V | IPv4 de secours `169.254.56.71` (APIPA). Aucune IPv4 du réseau `172.16.10.0/24` observée. |
+| `Get-VMIntegrationService CLIENT01` | Signal de présence et échange de données actifs, état `OK` |
+
+![Sortie PowerShell du serveur parent avec l’état Hyper-V et l’adresse IPv4 de secours de CLIENT01](images/client01-etat-reseau-hyperv.jpg)
 
 ## État des manipulations
 
@@ -40,7 +51,7 @@ Dans la VM `SRV01`, le serveur Windows nommé `SRV300155462` a été promu premi
 | Réseau privé | `LAB` de type interne, passerelle `Preferred` et NAT `labnat` actif. | Vérifié sur le serveur parent |
 | Contrôleur | Vérifier l’adresse, le domaine et la forêt. | Adresse, réponse DNS et racine de forêt vérifiées depuis le parent. Partages à contrôler avec une session autorisée. |
 | Organisation AD | Sur le DC, exécuter [structure-ad.ps1](structure-ad.ps1) pour créer `OU300155462` et ses sous-OU `Students`, `Groups`, `Workstations` et `Servers`. | À valider depuis une session sur le DC |
-| Client | Terminer l’assistant initial, configurer `172.16.10.20/24` et le DNS `172.16.10.10`, puis joindre le domaine. | Image installée. Premier démarrage lancé. Jonction à vérifier. |
+| Client | Configurer `172.16.10.20/24` et le DNS `172.16.10.10`, puis joindre le domaine. | L’écran de connexion locale s’affiche. L’adresse fixe, la découverte DNS depuis le client et la jonction restent à valider. |
 
 ## Configuration et validation de CLIENT01
 
