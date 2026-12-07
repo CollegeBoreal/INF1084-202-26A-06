@@ -6,6 +6,22 @@
 
 Les quatre scripts sont prêts. Les résultats des journaux, l’export CSV et l’arrêt suivi du redémarrage de DFSR restent à mesurer sur le contrôleur de domaine.
 
+## Tests réseau exécutés le 7 décembre 2026
+
+Depuis le serveur parent Hyper-V, les cinq tentatives de connexion TCP à `172.16.10.10` ont abouti.
+
+| Vérification | Port TCP | Résultat |
+| --- | --- | --- |
+| DNS | 53 | Connexion établie |
+| Kerberos | 88 | Connexion établie |
+| LDAP | 389 | Connexion établie |
+| SMB | 445 | Connexion établie |
+| AD Web Services | 9389 | Connexion établie |
+
+Le test LDAP a aussi retourné les métadonnées du domaine et de la forêt. Pour refaire ces mesures depuis le serveur parent, exécuter [verifier-depuis-hote.ps1](verifier-depuis-hote.ps1). Les lectures de journaux, l’export CSV et la manipulation de DFSR demandent encore une session autorisée sur le contrôleur.
+
+![Sorties PowerShell des connexions TCP et des requêtes DNS effectuées depuis le serveur parent](images/services-tcp-et-dns.jpg)
+
 ## Objectif et fichiers
 
 | Fichier | Travail demandé |
