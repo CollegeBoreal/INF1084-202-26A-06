@@ -6,7 +6,7 @@
 
 ![Requête DNS SRV depuis le serveur parent vers 172.16.10.10 et réponse LDAP sur le port 389](images/dns-srv-ldap-depuis-hote.jpg)
 
-Depuis le serveur parent, une requête DNS adressée à `172.16.10.10` pour `_ldap._tcp.dc._msdcs.dc300155462.local` a renvoyé `srv300155462.dc300155462.local` et le port annoncé `389`. La VM `CLIENT01` est reliée au commutateur privé `LAB`. L’image Windows a été installée et le premier démarrage lancé. Les tests depuis le client attendent sa configuration initiale et sa jonction au domaine.
+Depuis le serveur parent, une requête DNS adressée à `172.16.10.10` pour `_ldap._tcp.dc._msdcs.dc300155462.local` a renvoyé `srv300155462.dc300155462.local` et le port annoncé `389`.
 
 | Paramètre | Valeur |
 |---|---|
@@ -17,6 +17,8 @@ Depuis le serveur parent, une requête DNS adressée à `172.16.10.10` pour `_ld
 | Plage DHCP prévue | `172.16.10.100` à `172.16.10.200` |
 
 Les contrôles supplémentaires depuis le serveur parent ont confirmé l’enregistrement `A` de `srv300155462.dc300155462.local` vers `172.16.10.10`, et les réponses `SRV` pour LDAP (`389`) et Kerberos (`88`). [Capture des trois réponses DNS](../../4.Services/300155462/images/services-tcp-et-dns.jpg)
+
+Hyper-V a relevé l’adresse de secours `169.254.56.71` (APIPA) sur la carte de `CLIENT01` reliée à `LAB`. Aucune adresse de la plage DHCP prévue n’a été observée. Le client est arrivé à l’écran de connexion Windows. Le renouvellement du bail et les requêtes DNS depuis le client restent à exécuter avec sa session ouverte. La configuration du service DHCP et la liste des baux restent à vérifier sur `SRV01`. [Capture de l’état réseau de CLIENT01](../../6.Nested/300155462/images/client01-etat-reseau-hyperv.jpg)
 
 ## 1 à 4 — Vérifier le DNS depuis CLIENT01
 
