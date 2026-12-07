@@ -1,0 +1,56 @@
+# TP6 — Hyper-V imbriqué et domaine Active Directory
+
+**Zakaria Mamssi — 300155462 — INF1084**
+
+## Objectif
+
+Créer un réseau privé dans Hyper-V, y déployer un contrôleur de domaine Windows Server 2022, puis joindre `CLIENT01` à la forêt `DC300155462.local`.
+
+## Plan du laboratoire
+
+| Élément | Configuration prévue |
+| --- | --- |
+| Serveur attribué | `SRV10` — `10.7.237.211` |
+| Commutateur interne | `LAB` |
+| Réseau privé | `172.16.10.0/24` |
+| Passerelle et NAT | `172.16.10.1` — `LABNAT` |
+| Contrôleur de domaine | VM `SRV01`, nom Windows `SRV300155462` — `172.16.10.10/24` |
+| Client | `CLIENT01` — `172.16.10.20/24` |
+| DNS du client | `172.16.10.10` |
+| Domaine | `DC300155462.local` |
+
+## Vérification sur le serveur parent le 7 décembre 2026
+
+Le serveur parent a répondu au Bureau à distance. Hyper-V affiche `lab` comme commutateur interne. La passerelle `172.16.10.1/24` est à l’état `Preferred`, et `labnat` est actif pour `172.16.10.0/24`. La VM `SRV01` est en cours d’exécution. Sa carte est connectée à `lab` et présente `172.16.10.10`. Une requête DNS adressée à cette IP pour `_ldap._tcp.dc._msdcs.DC300155462.local` a retourné `srv300155462.dc300155462.local` sur le port LDAP annoncé `389`.
+
+Dans Hyper-V, `CLIENT01` a été créée et vérifiée. Elle est de génération 2, avec 4 Gio de mémoire, un disque virtuel dynamique de 60 Gio à `C:\VMs\CLIENT01.vhdx` et une carte reliée à `LAB`. Le disque est sur `C:` parce que `D:` est le lecteur DVD du serveur parent. Son état est `Off`, en attente de l’installation de Windows. Le média monté sur le serveur parent contient Windows Server 2022 Evaluation.
+
+![Console PowerShell du serveur parent avec LABNAT actif et les cartes de SRV01 et CLIENT01 reliées à lab](images/hyper-v-labnat.jpg)
+
+## État des manipulations
+
+Dans la VM `SRV01`, le serveur Windows nommé `SRV300155462` a été promu premier contrôleur du domaine `dc300155462.local`. La connexion administrateur du domaine est bloquée par un mot de passe refusé. Hyper-V indique zéro point de contrôle pour `SRV01`. [Capture de la promotion réussie](../../3.Domaines/300155462/images/promotion-reussie.jpg)
+
+| Étape | Vérification ou manipulation | Résultat |
+| --- | --- | --- |
+| Réseau privé | `LAB` de type interne, passerelle `Preferred` et NAT `labnat` actif. | Vérifié sur le serveur parent |
+| Contrôleur | Vérifier l’adresse, le domaine et la forêt avec le [script du TP 3](../../3.Domaines/300155462/verification.ps1). | Adresse et réponse DNS vérifiées depuis le parent. Contrôles internes à exécuter. |
+| Organisation AD | Sur le DC, exécuter [structure-ad.ps1](structure-ad.ps1) pour créer `OU300155462` et ses sous-OU `Students`, `Groups`, `Workstations` et `Servers`. | À valider depuis une session sur le DC |
+| Client | Installer Windows sur la VM créée, configurer `172.16.10.20/24` et le DNS `172.16.10.10`, puis joindre le domaine. | VM créée, système et jonction à réaliser |
+
+## Configuration et validation de CLIENT01
+
+Installer une édition Windows capable de rejoindre un domaine. Nommer la machine Windows `CLIENT01` et redémarrer si le nom a changé. Depuis sa console locale, vérifier le nom de l’interface reliée à `LAB` avec `Get-NetAdapter`. Les commandes ci-dessous utilisent l’alias `Ethernet`.
+
+```powershell
+$interface = Get-NetAdapter -Name 'Ethernet'
+New-NetIPAddress -InterfaceIndex $interface.ifIndex -IPAddress 172.16.10.20 -PrefixLength 24 -DefaultGateway 172.16.10.1
+Set-DnsClientServerAddress -InterfaceIndex $interface.ifIndex -ServerAddresses '172.16.10.10'
+Resolve-DnsName -Type SRV '_ldap._tcp.dc._msdcs.dc300155462.local'
+$domainAccount = Get-Credential -UserName 'DC300155462\Administrator' -Message 'Compte autorisé à joindre le domaine'
+Add-Computer -DomainName 'dc300155462.local' -OUPath 'OU=Workstations,OU=OU300155462,DC=dc300155462,DC=local' -Credential $domainAccount -Restart
+```
+
+Après redémarrage, `Get-CimInstance Win32_ComputerSystem | Select-Object Name, Domain, PartOfDomain` doit indiquer `CLIENT01`, `dc300155462.local` et `True`. Dans une session avec un compte du domaine, `whoami` affiche le domaine suivi du nom du compte.
+
+[Consignes du TP6](https://github.com/CollegeBoreal/INF1084-202-26A-06/blob/main/6.Nested/README.md) · [Grille de participation](https://github.com/CollegeBoreal/INF1084-202-26A-06/blob/main/6.Nested/.scripts/Participation.md)
