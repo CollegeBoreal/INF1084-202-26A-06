@@ -44,3 +44,5 @@ Nous avons utilisé les commandes `nslookup` et `ipconfig /all` pour vérifier l
 ## 6. Conclusion
 
 Les tests de résolution directe et inversée ont été réalisés avec succès. Le serveur DNS est fonctionnel et son intégration avec le DHCP a été validée.
+Nom Etudiant1
+Mot de pass Boreal2026@
