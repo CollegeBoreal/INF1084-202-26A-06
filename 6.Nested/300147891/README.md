@@ -196,3 +196,6 @@ La connexion à distance avec l'utilisateur du domaine a été réalisée avec s
 ## 9. Conclusion
 
 J'ai mis en place un environnement Active Directory indépendant avec un réseau privé, un contrôleur de domaine et une machine cliente. CLIENT01 est correctement intégré au domaine et l'utilisateur Etudiant1 peut se connecter à distance.
+
+L'utilisateur à tester est : Etudiant1
+Mot de passe : Boreal2026@
