@@ -1,8 +1,9 @@
-Rapport de laboratoire – Windows Server 2022
+Étudiant : Amadou Barry 
 
-Étudiant : Amadou Barry
-Numéro étudiant : 300147891
-Établissement : Collège Boréal
+Numéro étudiant : 300147891 
+
+Établissement : Collège Boréal 
+
 Cours : INF1084
 
 1. Introduction
