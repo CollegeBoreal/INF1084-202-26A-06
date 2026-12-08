@@ -1,3 +1,196 @@
+
+Rapport de laboratoire 7 : DNS et DHCP
+Nom : Mouhamad Al Bachir Konate
+Cours : INF1084
+Laboratoire : 7.DNS
+Sujet : Configuration et vérification des services DNS et DHCP
+
+1. Objectif
+L'objectif de ce laboratoire était de vérifier le fonctionnement du DNS dans Active Directory, d'installer et de configurer un serveur DHCP, puis de permettre à CLIENT01 d'obtenir automatiquement une adresse IP.
+
+2. Configuration du réseau
+Élément	Configuration
+Contrôleur de domaine	DC300157733
+Domaine	DC300157733.local
+Adresse IP du DC	172.16.17.10
+Réseau privé	172.16.17.0/24
+Passerelle	172.16.17.1
+Client	CLIENT01
+Serveur DNS	172.16.17.10
+3. Vérification du DNS (exercices 1 à 4)
+Sur CLIENT01, les commandes suivantes ont été utilisées :
+
+
+
+ipconfig /all
+
+
+Resolve-DnsName DC300157733.local
+
+
+Resolve-DnsName _ldap._tcp.dc._msdcs.DC300157733.local -Type SRV
+
+
+nltest /dsgetdc:DC300157733.local
+Résultat : Le client a réussi à localiser le contrôleur de domaine à l'adresse 172.16.17.10. Les enregistrements Active Directory ont également été vérifiés.
+
+Démonstration : Casser DNS
+Le DNS du client a été temporairement remplacé par 8.8.8.8 pour tester la résolution du domaine.
+
+Cette manipulation permet de comprendre pourquoi Active Directory nécessite un serveur DNS interne.
+
+Le DNS correct 172.16.17.10 a ensuite été rétabli.
+
+4. Installation et configuration DHCP (exercices 5 à 8)
+Le rôle DHCP a été installé sur DC300157733.
+
+Installation :
+
+
+
+Install-WindowsFeature DHCP -IncludeManagementTools
+Autorisation du serveur :
+
+
+
+Add-DhcpServerInDC -DnsName DC300157733.local -IPAddress 172.16.17.10
+Création de la plage DHCP :
+
+
+
+Add-DhcpServerv4Scope -Name "LAB" -StartRange 172.16.17.100 -EndRange 172.16.17.200 -SubnetMask 255.255.255.0
+ 
+Configuration des options :
+
+
+
+Set-DhcpServerv4OptionValue -Router 172.16.17.1
+
+
+Set-DhcpServerv4OptionValue -DnsServer 172.16.17.10
+
+
+Set-DhcpServerv4OptionValue -DnsDomain DC300157733.local
+ 
+5. Configuration du client (exercices 9 et 10)
+DHCP a été activé sur CLIENT01.
+
+Commandes utilisées :
+
+
+
+Set-NetIPInterface -InterfaceAlias "Ethernet" -Dhcp Enabled
+
+
+ipconfig /renew
+
+
+ipconfig /all
+Problème rencontré
+Au début, CLIENT01 ne recevait pas d'adresse IP automatiquement.
+
+Le problème provenait de la configuration réseau du contrôleur de domaine, qui possédait deux adresses IP :
+
+10.7.237.7
+172.16.17.10
+Après avoir supprimé l'ancienne adresse et redémarré le service DHCP, le client a obtenu une adresse automatiquement.
+
+Résultat obtenu
+Paramètre	Valeur
+Adresse IP	172.16.17.100
+Masque	255.255.255.0
+Passerelle	172.16.17.1
+DHCP	Activé
+Serveur DHCP	172.16.17.10
+DNS	172.16.17.10
+6. Vérification des baux et du DNS (exercices 11 et 12)
+Vérification des baux DHCP :
+
+
+
+Get-DhcpServerv4Lease -ScopeId 172.16.17.0
+ 
+Résultat :
+
+
+
+IPAddress     : 172.16.17.100
+HostName      : WIN-B8MJQC6VGBJ
+AddressState  : Active
+Vérification des enregistrements DNS :
+
+
+
+Get-DnsServerResourceRecord -ZoneName "DC300157733.local"
+L'enregistrement DNS du client a été retrouvé dans la zone du domaine.
+
+7. Renouvellement DHCP (exercice 13)
+Les commandes suivantes ont été exécutées sur CLIENT01 :
+
+
+
+ipconfig /release
+
+
+ipconfig /renew
+Le client a conservé son adresse IP 172.16.17.100.
+
+La vérification sur le serveur DHCP a confirmé que le bail était toujours actif.
+
+8. Questions de réflexion
+DNS
+Pourquoi Active Directory dépend-il du DNS ?
+
+Active Directory utilise DNS pour localiser les contrôleurs de domaine et permettre l'authentification des utilisateurs.
+
+Que contient la zone DNS du domaine ?
+
+Elle contient les enregistrements des ordinateurs, des contrôleurs de domaine et des services Active Directory.
+
+Pourquoi les enregistrements SRV sont-ils importants ?
+
+Ils permettent aux clients de localiser les services Active Directory, notamment LDAP et Kerberos.
+
+Pourquoi Google DNS ne peut-il pas remplacer le DNS Active Directory ?
+
+Parce que Google DNS ne possède pas les enregistrements internes du domaine DC300157733.local.
+
+DHCP
+Pourquoi DHCP simplifie-t-il l'administration réseau ?
+
+Il attribue automatiquement les paramètres réseau aux ordinateurs.
+
+Quels paramètres peuvent être distribués automatiquement ?
+
+Adresse IP
+Masque de sous-réseau
+Passerelle
+Serveur DNS
+Nom de domaine DNS
+Quels problèmes DHCP permet-il d'éviter ?
+
+Il réduit les erreurs de configuration manuelle et les risques de conflits d'adresses IP.
+
+Quel est l'impact d'un mauvais DNS distribué par DHCP ?
+
+Les clients peuvent rencontrer des problèmes de résolution de noms, d'authentification et d'accès aux ressources Active Directory.
+
+9. Conclusion
+Ce laboratoire m'a permis de comprendre le fonctionnement des services DNS et DHCP dans un environnement Active Directory.
+
+J'ai installé et configuré DHCP, corrigé un problème de configuration réseau et réussi à attribuer automatiquement l'adresse IP 172.16.17.100 à CLIENT01.
+
+Les vérifications ont confirmé le bon fonctionnement du DNS, du serveur DHCP et du renouvellement des baux.
+
+Le laboratoire 7 a été réalisé avec succès.
+
+
+
+
+
+
+
+
 EXERCICE1
 <img width="751" height="537" alt="image" src="https://github.com/user-attachments/assets/bb8e2aff-5e53-4ebb-8d0f-85854639690f" />
 
