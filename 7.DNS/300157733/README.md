@@ -69,9 +69,39 @@ Exercice 8 - Configurer les options DHCP
 
 Exercice 9 - Activer DHCP sur CLIENT01
 
-<img width="966" height="595" alt="image" src="https://github.com/user-attachments/assets/d9b26f00-911d-43ea-b64d-24d920e32174" />
 
-<img width="971" height="505" alt="image" src="https://github.com/user-attachments/assets/af3bcca9-6b3b-41bf-be01-40beb1b35ebd" />
+<img width="577" height="242" alt="image" src="https://github.com/user-attachments/assets/5574ea16-9fd4-478f-a0f0-1b23080d091e" />
+
+Exercice 10 
+
+<img width="801" height="618" alt="image" src="https://github.com/user-attachments/assets/5a4d1db2-cf88-4a55-b869-82f9287b7916" />
+
+Exercice 11 : Vérifier les baux DHCP
+
+<img width="875" height="206" alt="image" src="https://github.com/user-attachments/assets/812c8ffb-6cdf-4fc7-bca7-1ef627b163af" />
+
+
+🧪 Exercice 12 : Vérifier les enregistrements DNS dynamiques
+
+
+<img width="1242" height="617" alt="image" src="https://github.com/user-attachments/assets/455e61b4-33b5-4261-8df6-cd558861440a" />
+
+
+
+Exercice 13 : Réinitialiser CLIENT01
+
+<img width="656" height="212" alt="image" src="https://github.com/user-attachments/assets/fd0c0762-0e8c-4e02-aa54-fb9a723005a2" />
+
+<img width="597" height="248" alt="image" src="https://github.com/user-attachments/assets/db9b9bbd-29a2-408a-bd05-c88d29c73826" />
+
+
+<img width="882" height="627" alt="image" src="https://github.com/user-attachments/assets/d9351aa0-26a6-4523-9616-fc605df15d2f" />
+
+<img width="865" height="193" alt="image" src="https://github.com/user-attachments/assets/fe63e9a4-721f-4f09-9d06-3a7b383dcfac" />
+
+
+
+
 
 
 
