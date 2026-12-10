@@ -4,6 +4,8 @@ Nom : Mouhamad Al Bachir Konate
 Cours : INF1084
 Laboratoire : 7.DNS
 Sujet : Configuration et vérification des services DNS et DHCP
+TOUT  EQUIPEMENT ONT TOUS LE MEME MOT DE PASSE QUI EST :Infra@2024
+
 
 1. Objectif
 L'objectif de ce laboratoire était de vérifier le fonctionnement du DNS dans Active Directory, d'installer et de configurer un serveur DHCP, puis de permettre à CLIENT01 d'obtenir automatiquement une adresse IP.
