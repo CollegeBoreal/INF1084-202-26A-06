@@ -1,5 +1,7 @@
 Rapport de laboratoire 6 - NESTED
 
+TOUT  EQUIPEMENT ONT TOUS LE MEME MOT DE PASSE QUI EST :Infra@2024
+
 Nom : Mouhamad Al Bachir Konate
  Cours : INF1084
 
