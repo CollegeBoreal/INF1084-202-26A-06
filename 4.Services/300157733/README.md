@@ -1,4 +1,5 @@
 Laboratoire PowerShell Active Directory
+LES EQUIPEMENT ONT TOUS LE MEME MOT DE PASSE QUI EST :Infra@2024
 Objectif 1 : Lister les services AD et leur état
 
 Dans ce laboratoire, j'ai créé le script services1.ps1 afin d'afficher les services liés à Active Directory. J'ai utilisé la commande Get-Service pour rechercher les services importants comme NTDS, ADWS, DFSR, KDC et Netlogon. Le script permet également de vérifier leur état (Running ou Stopped).
