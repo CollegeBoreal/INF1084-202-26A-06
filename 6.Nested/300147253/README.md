@@ -92,4 +92,35 @@ Captures à joindre dans le dossier images/ : configuration NAT, commutateur LAB
 11. Conclusion:
 Ce projet m'a permis de développer mes compétences en virtualisation Hyper-V, en configuration réseau, en DNS et en administration Active Directory. Les tests confirment le fonctionnement du réseau privé, la résolution DNS, l'intégration de CLIENT01 au domaine et l'authentification du compte Etudiant1.
 
-Le rapport présente les commandes dont l'exécution est confirmée par les captures examinées. Les commandes initiales d'installation d'AD DS, de création des VM, des OU et du NAT ne sont pas reproduites comme commandes exécutées faute de confirmation exacte dans les éléments examinés. La conformité à l'ensemble des consignes du professeur reste à vérifier.
+<img width="960" height="540" alt="Capture 2" src="https://github.com/user-attachments/assets/631ca0b1-b401-4a90-8685-a6c5884939e7" />
+<img width="960" height="540" alt="Capture 3" src="https://github.com/user-attachments/assets/72c1a50d-4ddd-415e-8013-0aa360386f46" />
+<img width="960" height="540" alt="Capture 5" src="https://github.com/user-attachments/assets/25dab7c3-cc2a-47b6-8ed9-a6fe8a3536b0" />
+<img width="960" height="540" alt="Capture 6" src="https://github.com/user-attachments/assets/6c0c2d68-919c-486c-adff-2872e75321a2" />
+<img width="960" height="540" alt="Capture 7" src="https://github.com/user-attachments/assets/38166d4b-d628-4e06-920f-e15f5e50c09d" />
+<img width="960" height="540" alt="Capture 11" src="https://github.com/user-attachments/assets/df151fa3-2bc9-4942-8dde-f8e6607fd974" />
+<img width="960" height="540" alt="Capture 14" src="https://github.com/user-attachments/assets/31834119-9b13-41fa-8d76-1523234ea4a9" />
+<img width="960" height="540" alt="Capture 17" src="https://github.com/user-attachments/assets/c3606f59-730c-400b-b317-68f7640ba02b" />
+<img width="960" height="540" alt="Capture 18" src="https://github.com/user-attachments/assets/3a67a3df-b469-488e-910b-21fdd6e825cf" />
+<img width="960" height="540" alt="Capture 22" src="https://github.com/user-attachments/assets/bc48e3c3-c8f8-436a-a3f2-1c60f8d61382" />
+<img width="960" height="540" alt="Capture 24" src="https://github.com/user-attachments/assets/5e1c9fa4-d1e5-445a-8915-278710a31a8e" />
+<img width="960" height="540" alt="Capture 25" src="https://github.com/user-attachments/assets/2601f7be-af52-43ae-a2d6-fb15a8509ec8" />
+<img width="960" height="540" alt="Capture 26" src="https://github.com/user-attachments/assets/e24352f8-604d-42b4-ad0b-704b3883ec4d" />
+<img width="960" height="540" alt="Capture 28" src="https://github.com/user-attachments/assets/90772bb5-9839-44d5-97a3-6458608519d7" />
+<img width="960" height="540" alt="Capture 30" src="https://github.com/user-attachments/assets/62c6b1fb-08bc-41d7-8f6f-e47c38d12016" />
+<img width="960" height="540" alt="Capture 31" src="https://github.com/user-attachments/assets/3b413bf1-eb74-4eda-8efb-794067baa8c9" />
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
