@@ -111,6 +111,8 @@ Ce projet m'a permis de développer mes compétences en virtualisation Hyper-V, 
 <img width="2048" height="1536" alt="WhatsApp Image 2026-12-11 at 23 02 37 (1)" src="https://github.com/user-attachments/assets/2fee9352-2b74-4ac3-aa53-235f96442399" />
 <img width="2048" height="1536" alt="WhatsApp Image 2026-12-11 at 23 02 37 (1)" src="https://github.com/user-attachments/assets/b328389e-869d-4d81-b61a-0f68d784a3c1" />
 <img width="2048" height="1536" alt="WhatsApp Image 2026-12-11 at 23 02 06" src="https://github.com/user-attachments/assets/0455a4e2-7379-4ba1-8e70-7ed36292d3a8" />
+<img width="1536" height="1152" alt="WhatsApp Image 2026-12-11 at 23 12 06" src="https://github.com/user-attachments/assets/8a41782b-9b2f-4752-b3c3-300243b976cc" />
+
 
 
 
