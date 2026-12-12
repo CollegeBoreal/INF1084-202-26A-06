@@ -1,431 +1,179 @@
+INF1084 – Active Directory et Hyper-V
 
-# INF1084 – Configuration d'un domaine Active Directory avec Hyper-V
+Collège Boréal — Étudiant 300159463
 
-**Collège Boréal**  
-**Numéro étudiant :** 300159463  
-**Cours :** INF1084
+Objectif : mettre en place un réseau privé virtualisé, un domaine Active Directory et un client Windows 11.
 
-## 1. Objectif du laboratoire
+SRV300159463 : 10.7.237.224
+Passerelle LAB : 172.16.23.1
+DC300159463 : 172.16.23.10
+CLIENT01 : 172.16.23.20
+Domaine : DC300159463.local
+Réseau : 172.16.23.0/24
+1. Commutateur et NAT
 
-L'objectif de ce laboratoire est de mettre en place une infrastructure réseau virtualisée avec Hyper-V, d'installer un contrôleur de domaine Active Directory, de configurer le service DNS et de préparer un ordinateur client Windows 11 pour son intégration au domaine.
+Sur le serveur principal, j’ai créé le commutateur interne LAB et le NAT LABNAT.
 
-## 2. Architecture du réseau
-
-| Équipement | Nom | Adresse IP |
-|---|---|---|
-| Serveur principal | SRV300159463 | 10.7.237.224 |
-| Passerelle NAT | LAB | 172.16.23.1 |
-| Contrôleur de domaine | DC300159463 | 172.16.23.10 |
-| Ordinateur client | CLIENT01 | 172.16.23.20 |
-
-- Domaine : DC300159463.local
-- Réseau privé : 172.16.23.0/24
-- Masque : 255.255.255.0
-- Commutateur virtuel : LAB
-- NAT : LABNAT
-- Serveur DNS : 172.16.23.10
-
-## 3. Création du commutateur virtuel Hyper-V
-
-Sur le serveur principal SRV300159463, j'ai créé un commutateur virtuel interne nommé LAB afin de permettre la communication entre les machines virtuelles.
-
-```powershell
 New-VMSwitch -Name LAB -SwitchType Internal
-```
-
-## 4. Configuration du réseau NAT
-
-J'ai configuré une adresse IP sur l'interface virtuelle LAB et créé un réseau NAT pour permettre aux machines virtuelles d'accéder à Internet.
-
-```powershell
 New-NetIPAddress -InterfaceAlias "vEthernet (LAB)" -IPAddress 172.16.23.1 -PrefixLength 24
-
 New-NetNat -Name LABNAT -InternalIPInterfaceAddressPrefix 172.16.23.0/24
-```
 
-## 5. Création du contrôleur de domaine
+2. Contrôleur de domaine
 
-J'ai créé une machine virtuelle nommée DC300159463 dans Hyper-V.
+J’ai créé une VM de génération 2 avec 4 Go de RAM, 2 processeurs et un disque de 60 Go, puis installé Windows Server 2022.
 
-| Paramètre | Configuration |
-|---|---|
-| Nom | DC300159463 |
-| Génération | 2 |
-| Mémoire RAM | 4 Go |
-| Processeurs | 2 |
-| Disque virtuel | 60 Go |
-| Commutateur | LAB |
-| Système d'exploitation | Windows Server 2022 |
+Rename-Computer -NewName DC300159463 -Restart
+<img width="554" height="349" alt="image" src="https://github.com/user-attachments/assets/8fbe3962-6ef9-44b3-add3-3873b0f3dcea" />
 
-J'ai téléchargé le fichier ISO de Windows Server et effectué l'installation du système d'exploitation.
+Installation de Windows Server
+3. Configuration IP
 
-![Installation de Windows Server](images/01-installation-server.png)
+J’ai configuré une IP statique et le DNS local. Le ping vers la passerelle a réussi.
 
-## 6. Configuration du nom et de l'adresse IP du serveur
-
-J'ai renommé le serveur avec la commande suivante :
-
-```powershell
-Rename-Computer -NewName "DC300159463" -Restart
-```
-
-Après le redémarrage, j'ai configuré une adresse IP statique.
-
-```powershell
-New-NetIPAddress -InterfaceAlias "Ethernet" -IPAddress 172.16.23.10 -PrefixLength 24 -DefaultGateway 172.16.23.1
-
-Set-DnsClientServerAddress -InterfaceAlias "Ethernet" -ServerAddresses 172.16.23.10
-```
-
-J'ai vérifié la configuration réseau avec les commandes suivantes :
-
-```powershell
-hostname
+New-NetIPAddress -InterfaceAlias Ethernet -IPAddress 172.16.23.10 -PrefixLength 24 -DefaultGateway 172.16.23.1
+Set-DnsClientServerAddress -InterfaceAlias Ethernet -ServerAddresses 172.16.23.10
 ipconfig /all
 ping 172.16.23.1
-```
+<img width="696" height="709" alt="image" src="https://github.com/user-attachments/assets/4f6b4f22-f7af-4c4a-ab63-130a0573c324" />
 
-La communication avec la passerelle a réussi avec une perte de paquets de 0 %.
+Configuration IP et test de la passerelle
+4. Installation AD DS
 
-![Configuration réseau du serveur](images/02-configuration-ip.png)
+La commande a fonctionné dans PowerShell 64 bits en administrateur.
 
-## 7. Installation du rôle Active Directory Domain Services
-
-J'ai installé le rôle AD DS ainsi que les outils d'administration.
-
-```powershell
 Install-WindowsFeature AD-Domain-Services -IncludeManagementTools
-```
+<img width="762" height="591" alt="image" src="https://github.com/user-attachments/assets/5ce68ba5-1b62-4a10-a6a6-710d6aa5ab0c" />
 
-Au début, la commande ne fonctionnait pas dans PowerShell 32 bits. J'ai résolu ce problème en utilisant Windows PowerShell 64 bits en mode administrateur.
 
-L'installation du rôle s'est terminée avec succès.
+Installation réussie du rôle AD DS
+5. Forêt et domaine
 
-## 8. Création de la forêt et du domaine
+Après un conflit de nom NetBIOS, la promotion a réussi. Le domaine DNS est DC300159463.local. Le nom NetBIOS final reste à vérifier avec Get-ADDomain.
 
-J'ai configuré le serveur comme contrôleur de domaine pour créer une nouvelle forêt Active Directory.
-
-- Domaine DNS : DC300159463.local
-- Nom NetBIOS utilisé : LAB300159463
-- Service DNS : installé
-
-Lors de la configuration, j'ai rencontré un conflit avec le nom NetBIOS DC300159463, car ce nom était déjà utilisé. J'ai choisi un nom NetBIOS différent pour résoudre ce problème.
-
-Après le redémarrage, j'ai vérifié le domaine et la forêt avec les commandes suivantes :
-
-```powershell
 Get-ADDomain
 Get-ADForest
-```
+<img width="768" height="717" alt="image" src="https://github.com/user-attachments/assets/11f89369-0b15-4904-9eba-db8b8941891e" />
 
-La forêt et le domaine DC300159463.local ont été créés avec succès.
+Vérification de la forêt et du domaine
+6. Unités organisationnelles
 
-![Vérification de la forêt Active Directory](images/03-foret-ad.png)
+J’ai créé OU300159463 et ses quatre sous-OU : Students, Groups, Workstations et Servers.
 
-## 9. Création des unités organisationnelles
-
-J'ai créé une unité organisationnelle principale nommée OU300159463.
-
-```powershell
 New-ADOrganizationalUnit -Name OU300159463
-```
-
-Ensuite, j'ai créé quatre unités organisationnelles à l'intérieur de cette OU.
-
-```powershell
 $p = "OU=OU300159463,DC=DC300159463,DC=local"
-
 New-ADOrganizationalUnit -Name Students -Path $p
 New-ADOrganizationalUnit -Name Groups -Path $p
 New-ADOrganizationalUnit -Name Workstations -Path $p
 New-ADOrganizationalUnit -Name Servers -Path $p
-```
-
-La structure obtenue est la suivante :
-
-```text
-DC300159463.local
-└── OU300159463
-    ├── Students
-    ├── Groups
-    ├── Workstations
-    └── Servers
-```
-
-Pour vérifier la création des OU, j'ai utilisé :
-
-```powershell
 Get-ADOrganizationalUnit -Filter * | ft Name
-```
+<img width="766" height="713" alt="image" src="https://github.com/user-attachments/assets/6fe05267-aaf7-4431-bfc8-4516835de5f1" />
 
-Toutes les unités organisationnelles demandées apparaissent dans le résultat.
+Liste des unités organisationnelles
+7. Création de CLIENT01
 
-![Création des unités organisationnelles](images/04-unites-organisationnelles.webp)
+Sur SRV300159463, j’ai vérifié l’espace disponible (84,39 Go), puis créé CLIENT01 avec 4 Go de RAM, 2 processeurs et un disque de 60 Go.
 
-## 10. Préparation du serveur Hyper-V
-
-Je suis retourné sur le serveur principal SRV300159463 pour préparer la création de l'ordinateur client.
-
-J'ai vérifié le nom du serveur, l'espace disque disponible et les fichiers ISO.
-
-```powershell
-hostname
 Get-PSDrive C
-Get-ChildItem "$HOME\Downloads" -Filter *.iso
-```
-
-L'espace disque disponible était de 84,39 Go au moment de la vérification.
-
-![Vérification du serveur principal](images/05-serveur-principal.png)
-
-## 11. Création de la machine virtuelle CLIENT01
-
-J'ai créé une nouvelle machine virtuelle destinée à recevoir Windows 11.
-
-```powershell
 New-VM -Name CLIENT01 -Generation 2 -MemoryStartupBytes 4GB -NewVHDPath "C:\VMs\CLIENT01.vhdx" -NewVHDSizeBytes 60GB -SwitchName LAB
-
 Set-VMProcessor -VMName CLIENT01 -Count 2
-
 Add-VMDvdDrive -VMName CLIENT01
+<img width="768" height="706" alt="image" src="https://github.com/user-attachments/assets/78433190-7006-4a43-87b9-c46d4dba0e6f" />
 
-Get-VM CLIENT01
-```
+Vérification du serveur parent
 
-| Paramètre | Configuration |
-|---|---|
-| Nom | CLIENT01 |
-| Génération | 2 |
-| Mémoire RAM | 4 Go |
-| Processeurs | 2 |
-| Disque virtuel | 60 Go |
-| Commutateur | LAB |
+<img width="772" height="717" alt="image" src="https://github.com/user-attachments/assets/b7541d72-f38d-4a3e-95bf-716145f7bb82" />
 
-![Création de CLIENT01](images/06-creation-client.webp)
+Création de CLIENT01
+8. ISO et sécurité
 
-## 12. Téléchargement et configuration de Windows 11
+J’ai attaché l’ISO Windows 11, configuré le démarrage DVD et activé Secure Boot et le TPM virtuel.
 
-J'ai téléchargé le fichier ISO de Windows 11 depuis le site de Microsoft.
-
-Le fichier téléchargé est :
-
-```text
-Windows11_Client_x64_en-us_26300_9457.iso
-```
-
-J'ai attaché le fichier ISO à la machine virtuelle.
-
-```powershell
 Set-VMDvdDrive -VMName CLIENT01 -Path "$HOME\Downloads\Windows11_Client_x64_en-us_26300_9457.iso"
-
 Set-VMFirmware -VMName CLIENT01 -FirstBootDevice (Get-VMDvdDrive -VMName CLIENT01)
-
 Set-VMFirmware -VMName CLIENT01 -EnableSecureBoot On
-```
-
-J'ai également activé le TPM virtuel.
-
-```powershell
 Set-VMKeyProtector -VMName CLIENT01 -NewLocalKeyProtector
-
 Enable-VMTPM -VMName CLIENT01
-```
+Get-VMSecurity CLIENT01
 
-J'ai vérifié les paramètres de sécurité et le lecteur DVD.
+<img width="772" height="715" alt="image" src="https://github.com/user-attachments/assets/b45dd6a2-3e9f-42f9-be50-87986372c23b" />
 
-```powershell
-Get-VMSecurity -VMName CLIENT01
 
-Get-VMDvdDrive -VMName CLIENT01
-```
+TPM activé et ISO attaché
+9. Résolution du problème de démarrage
 
-Le résultat TpmEnabled : True confirme que le TPM est activé.
+Le démarrage UEFI échouait. J’ai vérifié le firmware et monté l’ISO pour contrôler son contenu. Finalement, le démarrage a réussi en ouvrant la console avant de démarrer la VM et en appuyant rapidement sur une touche.
 
-![Configuration du TPM et du fichier ISO](images/07-configuration-tpm.png)
-
-## 13. Résolution du problème de démarrage
-
-Lors du premier démarrage de CLIENT01, j'ai rencontré une erreur Hyper-V UEFI :
-
-```text
-The boot loader failed.
-No operating system was loaded.
-```
-
-![Erreur de démarrage Hyper-V](images/08-erreur-demarrage.png)
-
-Pour identifier la cause du problème, j'ai vérifié le chemin du fichier ISO ainsi que les paramètres du firmware.
-
-```powershell
-Get-VMDvdDrive -VMName CLIENT01 | fl Path
-
-Get-VMFirmware -VMName CLIENT01 | fl SecureBoot,SecureBootTemplate,BootOrder
-```
-
-![Vérification du firmware](images/09-verification-firmware.webp)
-
-J'ai ensuite monté le fichier ISO pour vérifier son contenu.
-
-```powershell
-$iso = (Get-VMDvdDrive -VMName CLIENT01).Path
-
+Get-VMFirmware CLIENT01 | fl SecureBoot,SecureBootTemplate,BootOrder
+$iso = (Get-VMDvdDrive CLIENT01).Path
 Mount-DiskImage -ImagePath $iso
-
 Get-DiskImage -ImagePath $iso | Get-Volume
 
-$lettre = (Get-DiskImage -ImagePath $iso | Get-Volume).DriveLetter
+<img width="768" height="709" alt="image" src="https://github.com/user-attachments/assets/bed7b266-2cac-43c8-b5be-212135ed5b9e" />
+Erreur UEFI
 
-Get-ChildItem "${lettre}:\"
-```
+<img width="754" height="698" alt="image" src="https://github.com/user-attachments/assets/e3233075-d315-4379-bbe9-0aa8a4654ed5" />
 
-J'ai confirmé la présence des dossiers boot, efi et sources ainsi que des fichiers de démarrage.
+Vérification du firmware
 
-![Vérification du contenu ISO](images/10-verification-iso.webp)
+<img width="770" height="709" alt="image" src="https://github.com/user-attachments/assets/7ba50ad9-437a-4ca3-91ae-53effe515e2e" />
 
-Finalement, j'ai réussi à démarrer l'installation en ouvrant la console Hyper-V avant de démarrer la machine virtuelle et en appuyant rapidement sur une touche pour démarrer depuis le DVD.
+Contenu de l’ISO
+10. Installation Windows 11
 
-## 14. Installation de Windows 11
+J’ai poursuivi sans clé de produit et sélectionné le disque de 60 Go. Une licence appropriée reste nécessaire pour l’activation.
 
-J'ai lancé l'installation de Windows 11 sur CLIENT01.
+<img width="443" height="567" alt="image" src="https://github.com/user-attachments/assets/6441d668-c9e8-4d92-af55-992ca33141c9" />
+Écran de clé de produit
 
-À l'étape de la clé de produit, j'ai poursuivi l'installation sans saisir de clé.
+<img width="744" height="645" alt="image" src="https://github.com/user-attachments/assets/9e3ae727-995c-4b3a-89bf-f137e0b1514c" />
 
-![Installation de Windows 11](images/11-cle-produit.png)
+Sélection du disque
+11. Réseau du client
 
-J'ai sélectionné le disque virtuel de 60 Go et laissé Windows créer automatiquement les partitions nécessaires.
+Pendant la configuration initiale, j’ai ouvert CMD avec Maj + F10 puis configuré IPv4 : 172.16.23.20, masque 255.255.255.0, passerelle 172.16.23.1 et DNS 172.16.23.10.
 
-![Sélection du disque virtuel](images/12-disque-client.webp)
-
-L'installation s'est poursuivie jusqu'à la configuration initiale de Windows 11.
-
-## 15. Configuration réseau de CLIENT01
-
-Pendant la configuration initiale, Windows 11 ne détectait pas de connexion Internet, car le réseau privé ne dispose pas de serveur DHCP.
-
-J'ai ouvert l'invite de commandes avec Shift + F10, puis les paramètres réseau avec :
-
-```cmd
 ncpa.cpl
-```
-
-J'ai configuré manuellement les paramètres IPv4 suivants :
-
-| Paramètre | Valeur |
-|---|---|
-| Adresse IP | 172.16.23.20 |
-| Masque de sous-réseau | 255.255.255.0 |
-| Passerelle par défaut | 172.16.23.1 |
-| Serveur DNS | 172.16.23.10 |
-
-## 16. Vérification de la connectivité réseau
-
-J'ai testé la communication avec le contrôleur de domaine.
-
-```cmd
 ping 172.16.23.10
-```
-
-Le résultat indique que les quatre paquets ont été reçus avec une perte de 0 %.
-
-![Communication avec le contrôleur de domaine](images/13-ping-dc.webp)
-
-J'ai également testé la connexion Internet et la résolution DNS.
-
-```cmd
 ping 8.8.8.8
-
 nslookup DC300159463.local
-
 nslookup microsoft.com
-```
 
-Résultats obtenus :
+<img width="1187" height="711" alt="image" src="https://github.com/user-attachments/assets/ec6372cb-ab5f-41dd-be31-c43027fc80f5" />
+Absence initiale de connexion
 
-- Connexion Internet fonctionnelle.
-- Perte de paquets de 0 %.
-- Résolution du domaine vers 172.16.23.10.
-- Résolution du nom microsoft.com réussie.
-- Communication entre CLIENT01 et le contrôleur de domaine fonctionnelle.
+<img width="682" height="710" alt="image" src="https://github.com/user-attachments/assets/e5221689-8933-4bdf-aac4-f1832894d13d" />
 
-![Vérification Internet et DNS](images/14-verification-dns.webp)
+Ping du contrôleur : 0 % de perte
 
-## 17. Configuration initiale de CLIENT01
+<img width="685" height="717" alt="image" src="https://github.com/user-attachments/assets/0c965fac-17ab-4f9d-967c-7a6e5ed06936" />
 
-J'ai configuré le nom de l'ordinateur Windows 11 avec le nom CLIENT01.
+Internet et DNS fonctionnels
+12. Configuration initiale
 
-![Nom de l'ordinateur client](images/15-nom-client.webp)
+J’ai nommé le poste CLIENT01 et choisi la configuration professionnelle, puis créé un compte local. Windows affiche maintenant son écran de verrouillage.
 
-J'ai choisi la configuration professionnelle afin de préparer l'intégration au domaine Active Directory.
+<img width="1117" height="713" alt="image" src="https://github.com/user-attachments/assets/8d0c48e0-7320-4bef-8a8b-146bee69279a" />
 
-J'ai ensuite utilisé l'option Domain join instead pour créer un compte local.
+Nom du poste
 
-![Création du compte local](images/16-compte-local.webp)
+<img width="1104" height="691" alt="image" src="https://github.com/user-attachments/assets/60bacf05-e54c-4afc-b5f2-6fcb9b42473f" />
 
-La configuration initiale de Windows 11 s'est terminée et l'écran de verrouillage est apparu.
+Configuration professionnelle
 
-![Windows 11 installé](images/17-windows11.webp)
+<img width="1036" height="698" alt="image" src="https://github.com/user-attachments/assets/cabd936a-fc52-492f-9449-d0e9e9806fd8" />
 
-## 18. Intégration de CLIENT01 au domaine
+Création du compte local
 
-La dernière étape consiste à intégrer CLIENT01 au domaine DC300159463.local.
+<img width="1119" height="708" alt="image" src="https://github.com/user-attachments/assets/99781908-2559-4208-a3ca-b38558ba8d2c" />
 
-Dans PowerShell en mode administrateur sur CLIENT01, la commande à exécuter est :
+Windows 11 installé
+13. Intégration au domaine — à terminer
 
-```powershell
-Add-Computer -DomainName DC300159463.local -Credential LAB300159463\Administrator -Restart
-```
+Cette étape reste à confirmer. Sur CLIENT01, ouvrir PowerShell en administrateur et utiliser le compte administrateur du domaine. Après redémarrage, vérifier PartOfDomain.
 
-Après le redémarrage, la vérification de l'appartenance au domaine pourra être effectuée avec :
+Add-Computer -DomainName DC300159463.local -Credential Administrator@DC300159463.local -Restart
+Get-CimInstance Win32_ComputerSystem | Select Name,Domain,PartOfDomain
 
-```powershell
-Get-CimInstance Win32_ComputerSystem | Select-Object Name,Domain,PartOfDomain
-```
+14. Conclusion
 
-Sur le contrôleur de domaine, la commande suivante permettra de vérifier la présence du client dans Active Directory :
-
-```powershell
-Get-ADComputer -Identity CLIENT01
-```
-
-**État : intégration au domaine à confirmer.**
-
-## 19. Difficultés rencontrées et solutions
-
-| Problème rencontré | Solution |
-|---|---|
-| Impossible de copier-coller dans la VM | Saisie manuelle des commandes |
-| Commande Install-WindowsFeature non reconnue | Utilisation de PowerShell 64 bits |
-| Conflit du nom NetBIOS | Utilisation d'un nom NetBIOS différent |
-| Erreur de démarrage Hyper-V UEFI | Vérification de l'ISO et démarrage depuis la console Hyper-V |
-| Absence de connexion Internet sur CLIENT01 | Configuration manuelle de l'adresse IPv4 |
-| Configuration initiale demandant un compte professionnel | Création d'un compte local avec Domain join instead |
-
-## 20. État du laboratoire
-
-- [x] Création du commutateur virtuel LAB
-- [x] Configuration du NAT
-- [x] Création du contrôleur de domaine
-- [x] Installation de Windows Server
-- [x] Configuration des adresses IP
-- [x] Installation du rôle AD DS
-- [x] Création de la forêt et du domaine
-- [x] Configuration du DNS
-- [x] Création des unités organisationnelles
-- [x] Création de CLIENT01
-- [x] Installation de Windows 11
-- [x] Vérification de la connectivité réseau
-- [ ] Intégration de CLIENT01 au domaine
-- [ ] Vérification finale de l'appartenance au domaine
-
-## 21. Conclusion
-
-Ce laboratoire m'a permis de mettre en pratique la virtualisation avec Hyper-V, la configuration d'un réseau privé avec NAT, l'installation d'un contrôleur de domaine Active Directory et la configuration du service DNS.
-
-J'ai également appris à créer des unités organisationnelles, à installer Windows 11 dans une machine virtuelle et à résoudre différents problèmes liés au démarrage et à la connectivité réseau.
-
-Les tests effectués confirment que CLIENT01 communique avec le contrôleur de domaine et dispose d'un accès à Internet. Il reste à finaliser et à vérifier son intégration au domaine Active Directory.
-
----
-
-**Réalisé par :** Étudiant 300159463  
-**Collège Boréal – INF1084**
+Le réseau privé, le NAT, Active Directory, les OU et Windows 11 sont configurés. Les tests de communication et de DNS ont réussi. L’intégration finale de CLIENT01 au domaine reste à vérifier.
