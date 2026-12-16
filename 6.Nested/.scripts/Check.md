@@ -1,4 +1,4 @@
-﻿# Precision au 11-12-2026 11:13
+﻿# Precision au 15-12-2026 20:50
 
 | Table des matieres            | Description                                             |
 |-------------------------------|---------------------------------------------------------|
@@ -18,7 +18,7 @@
 
 | # | Etudiant | Serveur | DC | CLIENT01 | LABNAT | Prefixe NAT | Resultat |
 |---|----------|---------|----|----------|--------|-------------|----------|
-| 1 | [300147253](../300147253/README.md) [<image src='https://avatars0.githubusercontent.com/u/232965506?s=460&v=4' width=20 height=20></image>](https://github.com/azzed98) | 10.7.237.202 | :white_check_mark: | :x: | :white_check_mark: | 172.16.1.0/24 | :warning: |
+| 1 | [300147253](../300147253/README.md) [<image src='https://avatars0.githubusercontent.com/u/232965506?s=460&v=4' width=20 height=20></image>](https://github.com/azzed98) | 10.7.237.202 | :white_check_mark: | :white_check_mark: | :white_check_mark: | 172.16.1.0/24 | :tada: |
 | 2 | [300147866](../300147866/README.md) [<image src='https://avatars0.githubusercontent.com/u/205994850?s=460&v=4' width=20 height=20></image>](https://github.com/sofianehadjadj389) | 10.7.237.203 | :x: | :x: | :x: | N/A | :warning: |
 | 3 | [300147891](../300147891/README.md) [<image src='https://avatars0.githubusercontent.com/u/261496046?s=460&v=4' width=20 height=20></image>](https://github.com/amadbarry96) | 10.7.237.204 | :white_check_mark: | :white_check_mark: | :white_check_mark: | 172.16.18.0/24 | :tada: |
 | 4 | [300150398](../300150398/README.md) [<image src='https://avatars0.githubusercontent.com/u/205996142?s=460&v=4' width=20 height=20></image>](https://github.com/iilyastp) | 10.7.237.205 | :x: | :x: | :x: | N/A | :warning: |
@@ -40,13 +40,13 @@
 | 20 | [300159195](../300159195/README.md) [<image src='https://avatars0.githubusercontent.com/u/261489005?s=460&v=4' width=20 height=20></image>](https://github.com/islemtd3-hue) | 10.7.237.221 | :white_check_mark: | :white_check_mark: | :white_check_mark: | 172.16.20.0/24 | :tada: |
 | 21 | [300159203](../300159203/README.md) [<image src='https://avatars0.githubusercontent.com/u/261489597?s=460&v=4' width=20 height=20></image>](https://github.com/riadhsahraoui) | 10.7.237.222 | :white_check_mark: | :white_check_mark: | :white_check_mark: | 172.16.21.0/24 | :tada: |
 | 22 | [300159437](../300159437/README.md) [<image src='https://avatars0.githubusercontent.com/u/203893881?s=460&v=4' width=20 height=20></image>](https://github.com/bob19142005) | 10.7.237.223 | :white_check_mark: | :white_check_mark: | :white_check_mark: | 172.16.22.0/24 | :tada: |
-| 23 | [300159463](../300159463/README.md) [<image src='https://avatars0.githubusercontent.com/u/261489495?s=460&v=4' width=20 height=20></image>](https://github.com/hammahichem99) | 10.7.237.224 | :white_check_mark: | :white_check_mark: | :white_check_mark: | 172.16.23.0/24 | :tada: |
+| 23 | [300159463](../300159463/README.md) [<image src='https://avatars0.githubusercontent.com/u/261489495?s=460&v=4' width=20 height=20></image>](https://github.com/hammahichem99) | 10.7.237.224 | :x: | :white_check_mark: | :white_check_mark: | 172.16.23.0/24 | :warning: |
 | 24 | [300159672](../300159672/README.md) [<image src='https://avatars0.githubusercontent.com/u/233241856?s=460&v=4' width=20 height=20></image>](https://github.com/1999amadou03-star) | 10.7.237.225 | :white_check_mark: | :white_check_mark: | :white_check_mark: | 172.16.24.0/24 | :tada: |
 | 25 | [300159693](../300159693/README.md) [<image src='https://avatars0.githubusercontent.com/u/288084942?s=460&v=4' width=20 height=20></image>](https://github.com/mazigh-2000) | 10.7.237.226 | :white_check_mark: | :white_check_mark: | :white_check_mark: | 172.16.25.0/24 | :tada: |
 | 26 | [300159887](../300159887/README.md) [<image src='https://avatars0.githubusercontent.com/u/261490027?s=460&v=4' width=20 height=20></image>](https://github.com/hammichebillal06-dot) | 10.7.237.227 | :x: | :x: | :white_check_mark: | 172.16.26.0/24 | :warning: |
 | 27 | [300160006](../300160006/README.md) [<image src='https://avatars0.githubusercontent.com/u/261489041?s=460&v=4' width=20 height=20></image>](https://github.com/maimouna247) | 10.7.237.228 | :x: | :x: | :white_check_mark: | 172.16.27.0/24 | :warning: |
 | 28 | [300160424](../300160424/README.md) [<image src='https://avatars0.githubusercontent.com/u/261502136?s=460&v=4' width=20 height=20></image>](https://github.com/youcef-1994) | 10.7.237.229 | :white_check_mark: | :white_check_mark: | :white_check_mark: | 172.16.28.0/24 | :tada: |
 | 29 | [300160504](../300160504/README.md) [<image src='https://avatars0.githubusercontent.com/u/261492337?s=460&v=4' width=20 height=20></image>](https://github.com/Mmounir07) | 10.7.237.230 | :white_check_mark: | :x: | :white_check_mark: | 172.16.29.0/24 | :warning: |
-| 30 | [300160733](../300160733/README.md) [<image src='https://avatars0.githubusercontent.com/u/261489188?s=460&v=4' width=20 height=20></image>](https://github.com/belhadiyanis200-a11y) | 10.7.237.231 | :white_check_mark: | :white_check_mark: | :white_check_mark: | 172.16.30.0/24 | :tada: |
-| 31 | [300160862](../300160862/README.md) [<image src='https://avatars0.githubusercontent.com/u/261494322?s=460&v=4' width=20 height=20></image>](https://github.com/cherifyamna) | 10.7.237.232 | :white_check_mark: | :x: | :white_check_mark: | 172.16.31.0/24 | :warning: |
+| 30 | [300160733](../300160733/README.md) [<image src='https://avatars0.githubusercontent.com/u/261489188?s=460&v=4' width=20 height=20></image>](https://github.com/belhadiyanis200-a11y) | 10.7.237.231 | :x: | :white_check_mark: | :white_check_mark: | 172.16.30.0/24 | :warning: |
+| 31 | [300160862](../300160862/README.md) [<image src='https://avatars0.githubusercontent.com/u/261494322?s=460&v=4' width=20 height=20></image>](https://github.com/cherifyamna) | 10.7.237.232 | :white_check_mark: | :white_check_mark: | :white_check_mark: | 172.16.31.0/24 | :tada: |
 | :abacus: | $\displaystyle\sum_{i=1}^{31} s_i$ = 17 :chart_with_upwards_trend: = 54.84% | | | | | | | | |

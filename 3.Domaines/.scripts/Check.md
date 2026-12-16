@@ -1,4 +1,4 @@
-﻿# Precision au 11-12-2026 11:06
+﻿# Precision au 15-12-2026 20:49
 
 | Table des matieres | Description |
 |--------------------|-------------|
@@ -24,7 +24,7 @@
 | 3 | [300147891](../300147891/README.md) :point_right: [<image src='https://avatars0.githubusercontent.com/u/261496046?s=460&v=4' width=20 height=20></image>](https://github.com/amadbarry96) | 10.7.237.204 | :heavy_check_mark: | :tada: |
 | 4 | [300150398](../300150398/README.md) :point_right: [<image src='https://avatars0.githubusercontent.com/u/205996142?s=460&v=4' width=20 height=20></image>](https://github.com/iilyastp) | 10.7.237.205 | :x: | :warning: |
 | 5 | [300151722](../300151722/README.md) :point_right: [<image src='https://avatars0.githubusercontent.com/u/261488966?s=460&v=4' width=20 height=20></image>](https://github.com/islamoustani5-collab) | 10.7.237.206 | :x: | :warning: |
-| 6 | [300151863](../300151863/README.md) :point_right: [<image src='https://avatars0.githubusercontent.com/u/205994935?s=460&v=4' width=20 height=20></image>](https://github.com/HannibalCarthage) | 10.7.237.207 | :x: | :warning: |
+| 6 | [300151863](../300151863/README.md) :point_right: [<image src='https://avatars0.githubusercontent.com/u/205994935?s=460&v=4' width=20 height=20></image>](https://github.com/HannibalCarthage) | 10.7.237.207 | :heavy_check_mark: | :tada: |
 | 7 | [300152004](../300152004/README.md) :point_right: [<image src='https://avatars0.githubusercontent.com/u/218153814?s=460&v=4' width=20 height=20></image>](https://github.com/danielmananga) | 10.7.237.208 | :heavy_check_mark: | :tada: |
 | 8 | [300153405](../300153405/README.md) :point_right: [<image src='https://avatars0.githubusercontent.com/u/261492660?s=460&v=4' width=20 height=20></image>](https://github.com/rekaikkhaled) | 10.7.237.209 | :heavy_check_mark: | :tada: |
 | 9 | [300153416](../300153416/README.md) :point_right: [<image src='https://avatars0.githubusercontent.com/u/262935334?s=460&v=4' width=20 height=20></image>](https://github.com/rouabahkhalil28-crypto) | 10.7.237.210 | :heavy_check_mark: | :tada: |
@@ -50,4 +50,4 @@
 | 29 | [300160504](../300160504/README.md) :point_right: [<image src='https://avatars0.githubusercontent.com/u/261492337?s=460&v=4' width=20 height=20></image>](https://github.com/Mmounir07) | 10.7.237.230 | :heavy_check_mark: | :tada: |
 | 30 | [300160733](../300160733/README.md) :point_right: [<image src='https://avatars0.githubusercontent.com/u/261489188?s=460&v=4' width=20 height=20></image>](https://github.com/belhadiyanis200-a11y) | 10.7.237.231 | :heavy_check_mark: | :tada: |
 | 31 | [300160862](../300160862/README.md) :point_right: [<image src='https://avatars0.githubusercontent.com/u/261494322?s=460&v=4' width=20 height=20></image>](https://github.com/cherifyamna) | 10.7.237.232 | :heavy_check_mark: | :tada: |
-| :abacus: | $\displaystyle\sum_{i=1}^{31} s_i$ = 26 :chart_with_upwards_trend: = 83.87% | | | | | | | | |
+| :abacus: | $\displaystyle\sum_{i=1}^{31} s_i$ = 27 :chart_with_upwards_trend: = 87.1% | | | | | | | | |
